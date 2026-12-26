@@ -46,7 +46,7 @@
     }
     /* Đường chấm mờ giống văn bản hành chính */
     .dot-line {
-      border-bottom: 1px dotted #000;
+      border-bottom: none;
       display: inline-block;
       min-height: 1.15em;
       line-height: 1.2;
@@ -63,7 +63,7 @@
     }
     .dot-row .dot-fill {
       flex: 1;
-      border-bottom: 1px dotted #000;
+      border-bottom: none;
       margin-left: 4px;
       padding-left: 6px;
       min-height: 1.1em;
@@ -166,18 +166,7 @@
         </div>
 
         <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center flex-shrink-0">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-              </svg>
-            </div>
-            <div>
-              <div class="text-xs font-medium text-slate-500">Chức năng đang hoạt động</div>
-              <div class="text-2xl font-bold text-slate-800 mt-0.5">2</div>
-            </div>
-          </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
             <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
@@ -365,7 +354,7 @@
             <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-base font-bold text-slate-800">Danh sách đăng ký sử dụng xe công vụ</h3>
-                <p class="text-xs text-slate-500">Thao tác Duyệt / Từ chối yêu cầu nhập mật khẩu phê duyệt của Lãnh đạo.</p>
+                <p class="text-xs text-slate-500">Viên chức theo dõi trạng thái, in Giấy đề nghị sử dụng xe hoặc xóa đăng ký của mình.</p>
               </div>
             </div>
             <div class="overflow-x-auto">
@@ -395,18 +384,18 @@
     <!-- Quốc hiệu, Tiêu ngữ & Tên cơ quan -->
     <table style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 18pt;">
       <tr>
-        <td style="width: 48%; text-align: center; vertical-align: top; border: none; padding: 0; line-height: 1.25;">
-          <div style="font-size: 11.5pt;">SỞ KHOA HỌC VÀ CÔNG NGHỆ ĐÀ NẴNG</div>
-          <div style="font-size: 11.5pt; font-weight: bold;">TRUNG TÂM ỨNG DỤNG KHOA HỌC</div>
-          <div style="font-size: 11.5pt; font-weight: bold;">CÔNG NGHỆ VÀ TIÊU CHUẨN</div>
-          <div style="font-size: 11.5pt; font-weight: bold;">ĐO LƯỜNG CHẤT LƯỢNG</div>
+        <td style="width: 46%; text-align: center; vertical-align: top; border: none; padding: 0 4pt 0 0; line-height: 1.25;">
+          <div style="font-size: 10pt; white-space: nowrap;">SỞ KHOA HỌC VÀ CÔNG NGHỆ ĐÀ NẴNG</div>
+          <div style="font-size: 10pt; font-weight: bold; white-space: nowrap;">TRUNG TÂM ỨNG DỤNG KHOA HỌC</div>
+          <div style="font-size: 10pt; font-weight: bold; white-space: nowrap;">CÔNG NGHỆ VÀ TIÊU CHUẨN</div>
+          <div style="font-size: 10pt; font-weight: bold; white-space: nowrap;">ĐO LƯỜNG CHẤT LƯỢNG</div>
           <div style="width: 110px; border-bottom: 1px solid #000; margin: 3px auto 0 auto;"></div>
         </td>
-        <td style="width: 52%; text-align: center; vertical-align: top; border: none; padding: 0; line-height: 1.25;">
-          <div style="font-size: 11.5pt; font-weight: bold;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-          <div style="font-size: 12pt; font-weight: bold;">Độc lập - Tự do - Hạnh phúc</div>
+        <td style="width: 54%; text-align: center; vertical-align: top; border: none; padding: 0 0 0 4pt; line-height: 1.25;">
+          <div style="font-size: 10.5pt; font-weight: bold; white-space: nowrap;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+          <div style="font-size: 11.5pt; font-weight: bold; white-space: nowrap;">Độc lập - Tự do - Hạnh phúc</div>
           <div style="width: 155px; border-bottom: 1px solid #000; margin: 3px auto 0 auto;"></div>
-          <div id="pDateLine" style="font-size: 12pt; font-style: italic; margin-top: 18pt;">Đà Nẵng, ngày &nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp; năm 2026</div>
+          <div id="pDateLine" style="font-size: 12pt; font-style: italic; margin-top: 18pt; white-space: nowrap;">Đà Nẵng, ngày &nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp; năm 2026</div>
         </td>
       </tr>
     </table>
@@ -437,7 +426,7 @@
       </div>
       <div style="padding-left: 1.2cm; margin-bottom: 5pt;">
         <span>Mục đích sử dụng xe: </span>
-        <span id="pPurpose" style="border-bottom: 1px dotted #000; padding: 0 4px;"></span>
+        <span id="pPurpose" style="border-bottom: none; padding: 0 4px;"></span>
       </div>
       <div class="dot-row" style="padding-left: 1.2cm; margin-bottom: 5pt;">
         <span class="dot-label">Số lượng người trong đoàn:</span>
@@ -445,9 +434,9 @@
       </div>
       <div style="padding-left: 1.2cm; margin-bottom: 5pt; display: flex; align-items: baseline;">
         <span style="white-space: nowrap;">Thời gian đi công tác: Từ ngày</span>
-        <span id="pFromDate" style="flex: 1; border-bottom: 1px dotted #000; text-align: center; margin: 0 4px; font-weight: bold;"></span>
+        <span id="pFromDate" style="flex: 1; border-bottom: none; text-align: center; margin: 0 4px; font-weight: bold;"></span>
         <span style="white-space: nowrap;">đến ngày</span>
-        <span id="pToDate" style="flex: 1; border-bottom: 1px dotted #000; text-align: center; margin-left: 4px; font-weight: bold;"></span>
+        <span id="pToDate" style="flex: 1; border-bottom: none; text-align: center; margin-left: 4px; font-weight: bold;"></span>
       </div>
       <div class="dot-row" style="padding-left: 1.2cm; margin-bottom: 5pt;">
         <span class="dot-label">Địa điểm đến:</span>
@@ -485,7 +474,7 @@
 
   <script>
     const STORAGE_KEY = "ttud_tdc_vehicle_requests_v2";
-    const APPROVE_PIN = "1627";
+    const SHEET_API_URL = ""; // Dán URL Web App của Google Apps Script vào đây
 
     let calDate = new Date();
     let vehicleRequests = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -534,6 +523,7 @@
       }
       if (name === 'vehicle') {
         renderCalendar();
+    loadFromSheet();
         renderVehicleTable();
       }
     }
@@ -552,6 +542,39 @@
       });
       if (tab === 'calendar') renderCalendar();
       if (tab === 'list') renderVehicleTable();
+    }
+
+    async function loadFromSheet() {
+      if (!SHEET_API_URL) return;
+      try {
+        const res = await fetch(SHEET_API_URL + '?action=list');
+        const json = await res.json();
+        if (json.ok && Array.isArray(json.data)) {
+          vehicleRequests = json.data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicleRequests));
+          updateDashboardStats();
+          renderCalendar();
+          renderVehicleTable();
+        }
+      } catch (err) {
+        console.warn('Không tải được dữ liệu từ Google Sheets:', err);
+      }
+    }
+
+    async function postToSheet(payload) {
+      if (!SHEET_API_URL) return true;
+      try {
+        const res = await fetch(SHEET_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        return json;
+      } catch (err) {
+        alert('Lỗi kết nối Google Sheets. Vui lòng thử lại!');
+        return { ok: false };
+      }
     }
 
     function saveVehicleRequests() {
@@ -617,13 +640,57 @@
       vehicleRequests.unshift(req);
       saveVehicleRequests();
       document.getElementById('vehicleForm').reset();
-      function showDayDetail(iso) {
+      async function showDayDetail(iso) {
       const events = vehicleRequests.filter(r => r.fromDate <= iso && r.toDate >= iso);
       if (events.length === 0) return;
       const lines = events.map((ev, idx) =>
-        `${idx + 1}. [${ev.status.toUpperCase()}] ${ev.dept}\n   • Người đăng ký: ${ev.name}\n   • Thời gian: ${formatDateVN(ev.fromDate)} → ${formatDateVN(ev.toDate)}\n   • Địa điểm: ${ev.destination}`
+        `${idx + 1}. [${ev.status.toUpperCase()}] ${ev.dept}\n   • Người đăng ký: ${ev.name}\n   • Thời gian: ${formatDateVN(ev.fromDate)} → ${formatDateVN(ev.toDate)}\n   • Địa điểm: ${ev.destination}${ev.leaderNote ? '\n   • Ý kiến: ' + ev.leaderNote : ''}`
       ).join('\n\n');
-      alert(`Tình trạng xe ngày ${formatDateVN(iso)}:\n\n${lines}`);
+
+      const choice = prompt(
+        `Tình trạng xe ngày ${formatDateVN(iso)}:\n\n${lines}\n\n` +
+        `--- DÀNH CHO LÃNH ĐẠO DUYỆT XE ---\n` +
+        `Nhập số thứ tự (ví dụ: 1) để Duyệt / Từ chối lịch đó, hoặc bấm Hủy để đóng:`
+      );
+      if (!choice) return;
+      const idx = parseInt(choice.trim(), 10) - 1;
+      if (isNaN(idx) || !events[idx]) {
+        alert('Số thứ tự không hợp lệ.');
+        return;
+      }
+      const target = events[idx];
+      const action = prompt(`Chọn thao tác cho "${target.name}" (${target.dept}):\n1 = Đã duyệt\n2 = Từ chối`);
+      if (action !== '1' && action !== '2') return;
+      const newStatus = action === '1' ? 'Đã duyệt' : 'Từ chối';
+      const pin = prompt('Nhập mật khẩu Lãnh đạo để xác nhận:');
+      if (!pin) return;
+      const leaderNote = newStatus === 'Đã duyệt'
+        ? (prompt('Ý kiến Lãnh đạo (có thể bỏ trống):', 'Đồng ý điều xe') || 'Đồng ý điều xe')
+        : (prompt('Lý do từ chối:', '') || 'Không duyệt');
+
+      if (SHEET_API_URL) {
+        const res = await postToSheet({ action: 'updateStatus', id: target.id, status: newStatus, leaderNote, pin: pin.trim() });
+        if (res && res.ok) {
+          alert(`Đã cập nhật trên Google Sheets: ${newStatus}!`);
+          await loadFromSheet();
+        } else {
+          alert((res && res.error) || 'Sai mật khẩu hoặc lỗi cập nhật!');
+        }
+      } else {
+        if (pin.trim() !== '1627') {
+          alert('Sai mật khẩu!');
+          return;
+        }
+        const i = vehicleRequests.findIndex(x => x.id === target.id);
+        if (i !== -1) {
+          vehicleRequests[i].status = newStatus;
+          vehicleRequests[i].leaderNote = leaderNote;
+          saveVehicleRequests();
+          renderCalendar();
+          renderVehicleTable();
+          alert(`Đã cập nhật trạng thái: ${newStatus}!`);
+        }
+      }
     }
 
     initDateBadge();
@@ -660,6 +727,7 @@
       if (!confirm('Bạn có chắc muốn xóa đăng ký này?')) return;
       vehicleRequests = vehicleRequests.filter(item => item.id !== id);
       saveVehicleRequests();
+      postToSheet({ action: 'delete', id: id });
       renderVehicleTable();
       renderCalendar();
     }
@@ -732,8 +800,6 @@
               <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${badgeClass}">${r.status}</span>
             </td>
             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-              <button onclick="approveVehicleRequest('${r.id}', 'Đã duyệt')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-xs font-medium">Duyệt</button>
-              <button onclick="approveVehicleRequest('${r.id}', 'Từ chối')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded text-xs font-medium">Từ chối</button>
               <button onclick="printVehicleSlip('${r.id}')" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1 rounded text-xs font-medium">In phiếu</button>
               <button onclick="deleteVehicleRequest('${r.id}')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded text-xs font-medium">Xóa</button>
             </td>
@@ -794,13 +860,57 @@
       grid.innerHTML = cells.join('');
     }
 
-    function showDayDetail(iso) {
+    async function showDayDetail(iso) {
       const events = vehicleRequests.filter(r => r.fromDate <= iso && r.toDate >= iso);
       if (events.length === 0) return;
       const lines = events.map((ev, idx) =>
-        `${idx + 1}. [${ev.status.toUpperCase()}] ${ev.dept}\n   • Người đăng ký: ${ev.name}\n   • Thời gian: ${formatDateVN(ev.fromDate)} → ${formatDateVN(ev.toDate)}\n   • Địa điểm: ${ev.destination}`
+        `${idx + 1}. [${ev.status.toUpperCase()}] ${ev.dept}\n   • Người đăng ký: ${ev.name}\n   • Thời gian: ${formatDateVN(ev.fromDate)} → ${formatDateVN(ev.toDate)}\n   • Địa điểm: ${ev.destination}${ev.leaderNote ? '\n   • Ý kiến: ' + ev.leaderNote : ''}`
       ).join('\n\n');
-      alert(`Tình trạng xe ngày ${formatDateVN(iso)}:\n\n${lines}`);
+
+      const choice = prompt(
+        `Tình trạng xe ngày ${formatDateVN(iso)}:\n\n${lines}\n\n` +
+        `--- DÀNH CHO LÃNH ĐẠO DUYỆT XE ---\n` +
+        `Nhập số thứ tự (ví dụ: 1) để Duyệt / Từ chối lịch đó, hoặc bấm Hủy để đóng:`
+      );
+      if (!choice) return;
+      const idx = parseInt(choice.trim(), 10) - 1;
+      if (isNaN(idx) || !events[idx]) {
+        alert('Số thứ tự không hợp lệ.');
+        return;
+      }
+      const target = events[idx];
+      const action = prompt(`Chọn thao tác cho "${target.name}" (${target.dept}):\n1 = Đã duyệt\n2 = Từ chối`);
+      if (action !== '1' && action !== '2') return;
+      const newStatus = action === '1' ? 'Đã duyệt' : 'Từ chối';
+      const pin = prompt('Nhập mật khẩu Lãnh đạo để xác nhận:');
+      if (!pin) return;
+      const leaderNote = newStatus === 'Đã duyệt'
+        ? (prompt('Ý kiến Lãnh đạo (có thể bỏ trống):', 'Đồng ý điều xe') || 'Đồng ý điều xe')
+        : (prompt('Lý do từ chối:', '') || 'Không duyệt');
+
+      if (SHEET_API_URL) {
+        const res = await postToSheet({ action: 'updateStatus', id: target.id, status: newStatus, leaderNote, pin: pin.trim() });
+        if (res && res.ok) {
+          alert(`Đã cập nhật trên Google Sheets: ${newStatus}!`);
+          await loadFromSheet();
+        } else {
+          alert((res && res.error) || 'Sai mật khẩu hoặc lỗi cập nhật!');
+        }
+      } else {
+        if (pin.trim() !== '1627') {
+          alert('Sai mật khẩu!');
+          return;
+        }
+        const i = vehicleRequests.findIndex(x => x.id === target.id);
+        if (i !== -1) {
+          vehicleRequests[i].status = newStatus;
+          vehicleRequests[i].leaderNote = leaderNote;
+          saveVehicleRequests();
+          renderCalendar();
+          renderVehicleTable();
+          alert(`Đã cập nhật trạng thái: ${newStatus}!`);
+        }
+      }
     }
 
     initDateBadge();
