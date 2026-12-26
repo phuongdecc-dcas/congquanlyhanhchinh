@@ -716,8 +716,176 @@
 
       vehicleRequests.unshift(req);
       saveVehicleRequests();
+      postToSheet({ action: 'create', data: req });
       document.getElementById('vehicleForm').reset();
-      function closeDayModal() {
+      initDateBadge();
+      alert('Đã gửi đăng ký sử dụng xe thành công!\n\nLƯU Ý QUAN TRỌNG: Vui lòng nhấn nút "In phiếu" tại mục Danh sách & In phiếu để in Giấy đề nghị sử dụng xe và trình Lãnh đạo ký phê duyệt.');
+      showVehicleTab('list');
+    }
+
+    function approveVehicleRequest(id, newStatus) {
+      const pin = prompt('Nhập mật khẩu Lãnh đạo / Quản trị viên để xác nhận thao tác duyệt xe:');
+      if (pin === null) return;
+      if (pin.trim() !== APPROVE_PIN) {
+        alert('Sai mật khẩu! Bạn không có quyền duyệt lịch xe.');
+        return;
+      }
+
+      const leaderNote = newStatus === 'Đã duyệt'
+        ? (prompt('Ý kiến Lãnh đạo (có thể bỏ trống):', 'Đồng ý điều xe') || 'Đồng ý điều xe')
+        : (prompt('Lý do từ chối:', '') || 'Không duyệt');
+
+      const idx = vehicleRequests.findIndex(item => item.id === id);
+      if (idx !== -1) {
+        vehicleRequests[idx].status = newStatus;
+        vehicleRequests[idx].approvedBy = 'Lãnh đạo Trung tâm';
+        vehicleRequests[idx].approvedAt = new Date().toLocaleString('vi-VN');
+        vehicleRequests[idx].leaderNote = leaderNote;
+        saveVehicleRequests();
+        renderVehicleTable();
+        renderCalendar();
+        alert(`Đã cập nhật trạng thái: ${newStatus}!`);
+      }
+    }
+
+    function deleteVehicleRequest(id) {
+      if (!confirm('Bạn có chắc muốn xóa đăng ký này?')) return;
+      vehicleRequests = vehicleRequests.filter(item => item.id !== id);
+      saveVehicleRequests();
+      postToSheet({ action: 'delete', id: id });
+      renderVehicleTable();
+      renderCalendar();
+    }
+
+    function printVehicleSlip(id) {
+      const r = vehicleRequests.find(item => item.id === id);
+      if (!r) return;
+      const now = new Date();
+      document.getElementById('pDateLine').textContent = `Đà Nẵng, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+      document.getElementById('pName').textContent = r.name;
+      document.getElementById('pRole').textContent = r.role;
+      document.getElementById('pDept').textContent = r.dept;
+      document.getElementById('pPurpose').textContent = r.purpose;
+      document.getElementById('pPeople').textContent = r.people + ' người';
+      document.getElementById('pFromDate').textContent = formatDateVN(r.fromDate);
+      document.getElementById('pToDate').textContent = formatDateVN(r.toDate);
+      document.getElementById('pDestination').textContent = r.destination;
+      document.getElementById('pSignName').textContent = r.name;
+
+      const flightRow = document.getElementById('pFlightRow');
+      if (r.flight) {
+        flightRow.classList.remove('hidden');
+        document.getElementById('pFlight').textContent = r.flight;
+      } else {
+        flightRow.classList.add('hidden');
+      }
+
+      document.getElementById('pLeaderOpinion').textContent = r.leaderNote ? `${r.status}: ${r.leaderNote}` : '';
+
+      const printArea = document.getElementById('printArea');
+      printArea.classList.remove('hidden');
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    function formatDateVN(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function renderVehicleTable() {
+      const tbody = document.getElementById('vehicleTableBody');
+      if (vehicleRequests.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Chưa có lượt đăng ký xe nào.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = vehicleRequests.map((r, i) => {
+        const badgeClass =
+          r.status === 'Đã duyệt' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+          r.status === 'Từ chối' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+          'bg-amber-50 text-amber-700 border-amber-200';
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-3 text-slate-500">${i + 1}</td>
+            <td class="px-4 py-3">
+              <div class="font-semibold text-slate-800">${r.name}</div>
+              <div class="text-xs text-slate-500">${r.dept}</div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-xs">
+              <div>Từ: <strong>${formatDateVN(r.fromDate)}</strong></div>
+              <div>Đến: <strong>${formatDateVN(r.toDate)}</strong></div>
+            </td>
+            <td class="px-4 py-3">
+              <div class="font-medium text-slate-800">${r.destination}</div>
+              <div class="text-xs text-slate-500 line-clamp-1">${r.purpose}</div>
+              ${r.leaderNote ? `<div class="text-xs text-blue-700 mt-0.5 italic">Ý kiến: ${r.leaderNote}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${badgeClass}">${r.status}</span>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="printVehicleSlip('${r.id}')" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1 rounded text-xs font-medium">In phiếu</button>
+              <button onclick="deleteVehicleRequest('${r.id}')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded text-xs font-medium">Xóa</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function changeCalMonth(delta) {
+      if (delta === 0) {
+        calDate = new Date();
+      } else {
+        calDate.setMonth(calDate.getMonth() + delta);
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      document.getElementById('calendarTitle').textContent = `Tháng ${month + 1}/${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      let startWeekday = firstDay.getDay(); // 0 = CN
+      startWeekday = startWeekday === 0 ? 6 : startWeekday - 1; // convert to T2 = 0
+
+      const grid = document.getElementById('calendarGrid');
+      const cells = [];
+
+      for (let i = 0; i < startWeekday; i++) {
+        cells.push('<div class="min-h-[72px] bg-slate-50 rounded-lg border border-slate-100"></div>');
+      }
+
+      const todayIso = new Date().toISOString().split('T')[0];
+
+      for (let d = 1; d <= lastDay.getDate(); d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const events = vehicleRequests.filter(r => r.fromDate <= iso && r.toDate >= iso);
+        const isToday = iso === todayIso;
+        const evHtml = events.slice(0, 2).map(ev => {
+          const color = ev.status === 'Đã duyệt' ? 'bg-emerald-500 text-white' : ev.status === 'Từ chối' ? 'bg-rose-400 text-white' : 'bg-amber-400 text-slate-900';
+          const shortStatus = ev.status === 'Đã duyệt' ? 'Đã duyệt' : ev.status === 'Từ chối' ? 'Từ chối' : 'Chờ duyệt';
+          return `<div class="text-[10px] leading-tight px-1 py-0.5 rounded truncate font-medium ${color}" title="${shortStatus} - ${ev.dept} (${ev.name}) đi ${ev.destination}">${shortStatus}: ${ev.dept.replace('Phòng ', '')}</div>`;
+        }).join('');
+        const more = events.length > 2 ? `<div class="text-[10px] text-slate-500">+${events.length - 2} lịch</div>` : '';
+
+        const clickAttr = events.length > 0 ? `onclick="showDayDetail('${iso}')"` : '';
+        const cursorClass = events.length > 0 ? 'cursor-pointer hover:border-blue-400' : '';
+        cells.push(`
+          <div ${clickAttr} class="min-h-[76px] p-1 rounded-lg border ${isToday ? 'border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-white'} ${cursorClass} flex flex-col gap-0.5 transition">
+            <div class="text-xs font-bold ${isToday ? 'text-blue-700' : 'text-slate-700'}">${d}</div>
+            ${evHtml}
+            ${more}
+          </div>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
+    }
+
+    function closeDayModal() {
       const m = document.getElementById('dayDetailModal');
       m.classList.add('hidden');
       m.classList.remove('flex');
