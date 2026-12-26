@@ -320,7 +320,8 @@
     const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbx-VhPsrzI8XaW3xyvaVuysgnU1Wz0YmxRB48M5tTlV5dZwGb1D2uZjvWczFS2D930h/exec";
 
     let calDate = new Date();
-    let vehicleRequests = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").filter(r => r && r.name);
+    localStorage.removeItem(STORAGE_KEY);
+    let vehicleRequests = [];
 
     function showSyncBanner(msg, type = 'info') {
       const el = document.getElementById('syncBanner');
@@ -411,17 +412,24 @@
         const json = await res.json();
         if (json.ok && Array.isArray(json.data)) {
           vehicleRequests = json.data.map(normalizeRecord).filter(Boolean);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicleRequests));
           updateDashboardStats();
           renderCalendar();
           renderVehicleTable();
           if (showNotice) showSyncBanner('Đã đồng bộ dữ liệu mới nhất từ Google Sheets!', 'success');
         } else {
-          if (showNotice) showSyncBanner('Không đọc được dữ liệu từ Google Sheets: ' + (json.error || 'Lỗi không xác định'), 'error');
+          vehicleRequests = [];
+          updateDashboardStats();
+          renderCalendar();
+          renderVehicleTable();
+          showSyncBanner('Không đọc được dữ liệu từ Google Sheets: ' + (json.error || 'Lỗi không xác định'), 'error');
         }
       } catch (err) {
         console.warn('Lỗi tải Google Sheets:', err);
-        if (showNotice) showSyncBanner('Lỗi kết nối Google Sheets. Đang hiển thị dữ liệu lưu tạm trên máy.', 'error');
+        vehicleRequests = [];
+        updateDashboardStats();
+        renderCalendar();
+        renderVehicleTable();
+        showSyncBanner('Lỗi kết nối Google Sheets. Vui lòng kiểm tra mạng hoặc quyền triển khai Apps Script.', 'error');
       }
     }
 
@@ -445,7 +453,6 @@
     }
 
     function saveVehicleRequests() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicleRequests));
       updateDashboardStats();
     }
 
