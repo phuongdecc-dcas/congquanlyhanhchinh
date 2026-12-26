@@ -17,7 +17,13 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 20mm 15mm 20mm 30mm;
+        margin: 18mm 18mm 18mm 22mm;
+      }
+      html, body {
+        width: 210mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
       }
       body * {
         visibility: hidden;
@@ -30,13 +36,16 @@
         position: absolute;
         left: 0;
         top: 0;
-        width: 100%;
+        width: 100% !important;
+        max-width: none !important;
         background: #fff !important;
         padding: 0 !important;
         margin: 0 !important;
         box-shadow: none !important;
         font-family: "Times New Roman", Times, serif !important;
         color: #000 !important;
+        font-size: 13.5pt !important;
+        line-height: 1.35 !important;
       }
       .no-print {
         display: none !important;
@@ -208,48 +217,47 @@
 
   </main>
 
-  <!-- HIDDEN PRINT AREA (A4 Portrait - Chuẩn NĐ 30/2020/NĐ-CP) -->
-  <div id="printArea" class="hidden doc-font text-black bg-white mx-auto" style="max-width: 165mm; font-size: 13pt; line-height: 1.3; letter-spacing: 0;">
-    <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: none; margin-bottom: 14pt;">
+  <!-- HIDDEN PRINT AREA (A4 Portrait - Chuẩn Hình 2) -->
+  <div id="printArea" class="hidden doc-font text-black bg-white mx-auto" style="width: 100%; font-size: 13.5pt; line-height: 1.35;">
+    <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: none; margin-bottom: 18pt;">
       <tr>
-        <td style="width: 44%; text-align: center; vertical-align: top; border: none; padding: 0 6pt 0 0; line-height: 1.25;">
-          <div style="font-size: 10.5pt; font-weight: normal; text-transform: uppercase;">SỞ KHOA HỌC VÀ CÔNG NGHỆ</div>
-          <div style="font-size: 10.5pt; font-weight: normal; text-transform: uppercase;">ĐÀ NẴNG</div>
-          <div style="font-size: 10.5pt; font-weight: bold; text-transform: uppercase;">TRUNG TÂM ỨNG DỤNG KHOA HỌC</div>
-          <div style="font-size: 10.5pt; font-weight: bold; text-transform: uppercase;">CÔNG NGHỆ VÀ TIÊU CHUẨN</div>
-          <div style="font-size: 10.5pt; font-weight: bold; text-transform: uppercase;">ĐO LƯỜNG CHẤT LƯỢNG</div>
-          <div style="width: 38%; border-bottom: 1px solid #000; margin: 4px auto 0 auto;"></div>
+        <td style="width: 47%; text-align: center; vertical-align: top; border: none; padding: 0 4pt 0 0; line-height: 1.25;">
+          <div style="font-size: 11.5pt; font-weight: normal; text-transform: uppercase; white-space: nowrap;">SỞ KHOA HỌC VÀ CÔNG NGHỆ ĐÀ NẴNG</div>
+          <div style="font-size: 11.5pt; font-weight: bold; text-transform: uppercase;">TRUNG TÂM ỨNG DỤNG KHOA HỌC</div>
+          <div style="font-size: 11.5pt; font-weight: bold; text-transform: uppercase;">CÔNG NGHỆ VÀ TIÊU CHUẨN</div>
+          <div style="font-size: 11.5pt; font-weight: bold; text-transform: uppercase;">ĐO LƯỜNG CHẤT LƯỢNG</div>
+          <div style="width: 36%; border-bottom: 1px solid #000; margin: 3px auto 0 auto;"></div>
         </td>
-        <td style="width: 56%; text-align: center; vertical-align: top; border: none; padding: 0 0 0 6pt; line-height: 1.25;">
-          <div style="font-size: 12pt; font-weight: bold; text-transform: uppercase; white-space: nowrap;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-          <div style="font-size: 13pt; font-weight: bold; display: inline-block; border-bottom: 1px solid #000; padding-bottom: 2px; margin-top: 2px; white-space: nowrap;">Độc lập - Tự do - Hạnh phúc</div>
-          <div id="pDateLine" style="font-size: 13pt; font-style: italic; margin-top: 12pt; white-space: nowrap;">Đà Nẵng, ngày &nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp; năm 2026</div>
+        <td style="width: 53%; text-align: center; vertical-align: top; border: none; padding: 0 0 0 4pt; line-height: 1.25;">
+          <div style="font-size: 11.5pt; font-weight: bold; text-transform: uppercase; white-space: nowrap;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+          <div style="font-size: 12.5pt; font-weight: bold; display: inline-block; border-bottom: 1px solid #000; padding-bottom: 2px; margin-top: 2px; white-space: nowrap;">Độc lập - Tự do - Hạnh phúc</div>
+          <div id="pDateLine" style="font-size: 13pt; font-style: italic; margin-top: 14pt; white-space: nowrap;">Đà Nẵng, ngày &nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp; năm 2026</div>
         </td>
       </tr>
     </table>
 
-    <div style="text-align: center; font-size: 14pt; font-weight: bold; text-transform: uppercase; margin: 16pt 0 14pt 0;">
+    <div style="text-align: center; font-size: 14pt; font-weight: bold; text-transform: uppercase; margin: 18pt 0 16pt 0;">
       GIẤY ĐỀ NGHỊ SỬ DỤNG XE Ô TÔ
     </div>
 
-    <div style="font-size: 14pt; text-align: justify; margin-bottom: 6pt; text-indent: 12.7mm; line-height: 1.15;">
+    <div style="font-size: 13.5pt; text-align: justify; margin-bottom: 12pt; text-indent: 12.7mm; line-height: 1.35;">
       Kính gửi: Giám đốc Trung tâm Ứng dụng khoa học công nghệ và Tiêu chuẩn Đo lường Chất lượng Đà Nẵng
     </div>
 
-    <div style="font-size: 14pt; text-align: justify; line-height: 1.15;">
+    <div style="font-size: 13.5pt; text-align: justify; line-height: 1.45;">
       <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
         <span>Họ và tên người đề nghị sử dụng xe: </span>
         <span id="pName" style="font-weight: bold;"></span>
       </div>
       <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
-        <span>Chức vụ, chức danh: </span>
+        <span>Chức vụ: </span>
         <span id="pRole"></span>
       </div>
       <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
         <span>Bộ phận công tác: </span>
         <span id="pDept"></span>
       </div>
-      <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
+      <div style="text-indent: 12.7mm; margin-bottom: 18pt;">
         <span>Mục đích sử dụng xe: </span>
         <span id="pPurpose"></span>
       </div>
@@ -260,6 +268,7 @@
       <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
         <span>Thời gian đi công tác: Từ ngày </span>
         <span id="pFromDate" style="font-weight: bold;"></span>
+        <span style="display: inline-block; width: 20mm;"></span>
         <span> đến ngày </span>
         <span id="pToDate" style="font-weight: bold;"></span>
       </div>
@@ -273,11 +282,11 @@
       </div>
     </div>
 
-    <div style="font-size: 14pt; text-align: justify; text-indent: 12.7mm; margin-top: 6pt; margin-bottom: 14pt; line-height: 1.15;">
+    <div style="font-size: 13.5pt; text-align: justify; text-indent: 12.7mm; margin-top: 14pt; margin-bottom: 16pt; line-height: 1.35;">
       Kính đề nghị Lãnh đạo Trung tâm Ứng dụng khoa học công nghệ và Tiêu chuẩn Đo lường Chất lượng Đà Nẵng xem xét và phê duyệt./.
     </div>
 
-    <table style="width: 100%; border-collapse: collapse; border: none; text-align: center; font-size: 14pt; margin-top: 10pt;">
+    <table style="width: 100%; border-collapse: collapse; border: none; text-align: center; font-size: 13.5pt; margin-top: 10pt;">
       <tr>
         <td style="width: 50%; vertical-align: top; font-weight: bold; border: none; padding: 0;">Trưởng phòng TH-HC</td>
         <td style="width: 50%; vertical-align: top; font-weight: bold; border: none; padding: 0;">Người đề nghị</td>
@@ -288,9 +297,9 @@
       </tr>
     </table>
 
-    <div style="text-align: center; margin-top: 32pt;">
-      <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">Ý KIẾN CỦA LÃNH ĐẠO TRUNG TÂM</div>
-      <div id="pLeaderOpinion" style="font-size: 14pt; font-style: italic; margin-top: 10pt;"></div>
+    <div style="text-align: center; margin-top: 40pt;">
+      <div style="font-size: 13.5pt; font-weight: bold; text-transform: uppercase;">Ý KIẾN CỦA LÃNH ĐẠO TRUNG TÂM</div>
+      <div id="pLeaderOpinion" style="font-size: 13.5pt; font-style: italic; margin-top: 10pt;"></div>
     </div>
   </div>
 
