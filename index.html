@@ -617,7 +617,16 @@
       vehicleRequests.unshift(req);
       saveVehicleRequests();
       document.getElementById('vehicleForm').reset();
-      initDateBadge();
+      function showDayDetail(iso) {
+      const events = vehicleRequests.filter(r => r.fromDate <= iso && r.toDate >= iso);
+      if (events.length === 0) return;
+      const lines = events.map((ev, idx) =>
+        `${idx + 1}. [${ev.status.toUpperCase()}] ${ev.dept}\n   • Người đăng ký: ${ev.name}\n   • Thời gian: ${formatDateVN(ev.fromDate)} → ${formatDateVN(ev.toDate)}\n   • Địa điểm: ${ev.destination}`
+      ).join('\n\n');
+      alert(`Tình trạng xe ngày ${formatDateVN(iso)}:\n\n${lines}`);
+    }
+
+    initDateBadge();
       alert('Đã gửi đăng ký sử dụng xe thành công!\n\nLƯU Ý QUAN TRỌNG: Vui lòng nhấn nút "In phiếu" tại mục Danh sách & In phiếu để in Giấy đề nghị sử dụng xe và trình Lãnh đạo ký phê duyệt.');
       showVehicleTab('list');
     }
@@ -766,12 +775,15 @@
         const isToday = iso === todayIso;
         const evHtml = events.slice(0, 2).map(ev => {
           const color = ev.status === 'Đã duyệt' ? 'bg-emerald-500 text-white' : ev.status === 'Từ chối' ? 'bg-rose-400 text-white' : 'bg-amber-400 text-slate-900';
-          return `<div class="text-[10px] leading-tight px-1 py-0.5 rounded truncate ${color}" title="${ev.dept} - ${ev.destination} (${ev.status})">${ev.dept.replace('Phòng ', '')}</div>`;
+          const shortStatus = ev.status === 'Đã duyệt' ? 'Đã duyệt' : ev.status === 'Từ chối' ? 'Từ chối' : 'Chờ duyệt';
+          return `<div class="text-[10px] leading-tight px-1 py-0.5 rounded truncate font-medium ${color}" title="${shortStatus} - ${ev.dept} (${ev.name}) đi ${ev.destination}">${shortStatus}: ${ev.dept.replace('Phòng ', '')}</div>`;
         }).join('');
         const more = events.length > 2 ? `<div class="text-[10px] text-slate-500">+${events.length - 2} lịch</div>` : '';
 
+        const clickAttr = events.length > 0 ? `onclick="showDayDetail('${iso}')"` : '';
+        const cursorClass = events.length > 0 ? 'cursor-pointer hover:border-blue-400' : '';
         cells.push(`
-          <div class="min-h-[72px] p-1 rounded-lg border ${isToday ? 'border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-white'} flex flex-col gap-0.5">
+          <div ${clickAttr} class="min-h-[76px] p-1 rounded-lg border ${isToday ? 'border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-white'} ${cursorClass} flex flex-col gap-0.5 transition">
             <div class="text-xs font-bold ${isToday ? 'text-blue-700' : 'text-slate-700'}">${d}</div>
             ${evHtml}
             ${more}
@@ -780,6 +792,15 @@
       }
 
       grid.innerHTML = cells.join('');
+    }
+
+    function showDayDetail(iso) {
+      const events = vehicleRequests.filter(r => r.fromDate <= iso && r.toDate >= iso);
+      if (events.length === 0) return;
+      const lines = events.map((ev, idx) =>
+        `${idx + 1}. [${ev.status.toUpperCase()}] ${ev.dept}\n   • Người đăng ký: ${ev.name}\n   • Thời gian: ${formatDateVN(ev.fromDate)} → ${formatDateVN(ev.toDate)}\n   • Địa điểm: ${ev.destination}`
+      ).join('\n\n');
+      alert(`Tình trạng xe ngày ${formatDateVN(iso)}:\n\n${lines}`);
     }
 
     initDateBadge();
