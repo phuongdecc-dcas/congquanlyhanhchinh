@@ -1,0 +1,25 @@
+{
+  "name": "Cổng Quản lý Hành chính - TTUD&TĐC Đà Nẵng",
+  "short_name": "QL Hành chính",
+  "description": "Cổng Quản lý Hành chính tập trung (Đánh giá viên chức & Quản lý xe công vụ) - Trung tâm Ứng dụng khoa học công nghệ và Tiêu chuẩn Đo lường Chất lượng Đà Nẵng",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
