@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý xe công vụ - Trung tâm Ứng dụng KHCN &amp; TĐC Đà Nẵng</title>
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .doc-font {
+      font-family: "Times New Roman", Times, serif;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm 30mm 20mm 20mm;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        font-family: "Times New Roman", Times, serif !important;
+        color: #000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-900 text-white shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-xl p-1.5 shadow-sm flex-shrink-0">
+          <img src="icon-512.png" alt="Logo Trung tâm" class="w-10 h-10 object-contain" />
+        </div>
+        <div class="leading-tight">
+          <div class="text-[11px] font-medium text-blue-100 uppercase tracking-wide">
+            Trung tâm Ứng dụng khoa học công nghệ và Tiêu chuẩn Đo lường Chất lượng Đà Nẵng
+          </div>
+          <h1 class="text-lg font-bold text-white">Hệ thống Quản lý Xe công vụ</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="currentDateBadge" class="text-xs font-medium bg-blue-800/80 text-blue-100 px-3 py-1.5 rounded-full border border-blue-700/60"></span>
+        <button onclick="loadFromSheet(true)" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg border border-white/20 transition flex items-center gap-1.5" title="Tải lại dữ liệu từ Google Sheets">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Làm mới dữ liệu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4 no-print">
+
+    <!-- Status Summary & Sub-tabs -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="showVehicleTab('calendar')" id="vtab-calendar" class="vtab-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-blue-900 text-white">
+          Lịch xe trực quan
+        </button>
+        <button onclick="showVehicleTab('register')" id="vtab-register" class="vtab-btn px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+          Đăng ký sử dụng xe
+        </button>
+        <button onclick="showVehicleTab('list')" id="vtab-list" class="vtab-btn px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+          Danh sách &amp; In phiếu
+        </button>
+      </div>
+      <div class="flex items-center gap-3 px-2 text-xs">
+        <span class="text-slate-500">Hôm nay: <strong id="statVehicleToday" class="text-emerald-700">Sẵn sàng</strong></span>
+        <span class="text-slate-300">|</span>
+        <span class="text-slate-500">Tổng lượt: <strong id="statVehicleCount" class="text-slate-800">0</strong></span>
+      </div>
+    </div>
+
+    <!-- Sync Status Banner -->
+    <div id="syncBanner" class="hidden text-xs px-4 py-2 rounded-lg border font-medium"></div>
+
+    <!-- TAB 1: CALENDAR -->
+    <div id="vehicle-calendar" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h3 id="calendarTitle" class="text-lg font-bold text-slate-800"></h3>
+        <div class="flex items-center gap-2">
+          <button onclick="changeCalMonth(-1)" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-sm font-medium">‹ Tháng trước</button>
+          <button onclick="changeCalMonth(0)" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-sm font-medium">Hôm nay</button>
+          <button onclick="changeCalMonth(1)" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-sm font-medium">Tháng sau ›</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-500 mb-2">
+        <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
+      </div>
+      <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      <div class="flex flex-wrap gap-4 mt-4 text-xs text-slate-600">
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đã duyệt</div>
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Chờ duyệt</div>
+        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-400 inline-block"></span> Từ chối</div>
+        <div class="ml-auto text-slate-400 italic">Bấm vào ngày có lịch để xem chi tiết &amp; Lãnh đạo duyệt xe</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: REGISTER FORM -->
+    <div id="vehicle-register" class="hidden bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+      <div class="mb-5">
+        <h3 class="text-lg font-bold text-slate-800">Giấy đề nghị sử dụng xe ô tô</h3>
+        <p class="text-xs text-slate-500 mt-1">Theo Quy chế quản lý và sử dụng xe ô tô phục vụ công tác của Trung tâm (đi về trong ngày đăng ký trước 01 ngày; từ 02 ngày trở lên đăng ký trước 02 ngày).</p>
+      </div>
+
+      <form id="vehicleForm" onsubmit="submitVehicleRequest(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên người đề nghị sử dụng xe *</label>
+          <input type="text" id="vName" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Nhập họ và tên..." />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Chức vụ, chức danh *</label>
+          <input type="text" id="vRole" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Ví dụ: Chuyên viên, Trưởng phòng..." />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Bộ phận công tác *</label>
+          <select id="vDept" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+            <option value="">-- Chọn phòng/ban --</option>
+            <option>Ban Giám đốc</option>
+            <option>Phòng Tổng hợp - Hành chính</option>
+            <option>Phòng Kỹ thuật đo lường</option>
+            <option>Phòng Tiêu chuẩn - Chất lượng</option>
+            <option>Phòng Tiết kiệm năng lượng và Chuyển giao công nghệ</option>
+            <option>Phòng Ứng dụng khoa học công nghệ và Môi trường</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Số lượng người trong đoàn *</label>
+          <input type="number" id="vPeople" min="1" max="16" value="1" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Từ ngày *</label>
+          <input type="date" id="vFromDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Đến ngày *</label>
+          <input type="date" id="vToDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Địa điểm đến *</label>
+          <input type="text" id="vDestination" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Nhập địa điểm công tác..." />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mục đích sử dụng xe *</label>
+          <textarea id="vPurpose" rows="2" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Nêu rõ mục đích chuyến công tác..."></textarea>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Thông tin chuyến bay (nếu đưa đón tại sân bay)</label>
+          <input type="text" id="vFlight" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Số hiệu chuyến bay, giờ hạ/cất cánh (không bắt buộc)" />
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-3 pt-2">
+          <button type="reset" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Làm mới</button>
+          <button type="submit" id="btnSubmitVehicle" class="px-5 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition">Gửi đăng ký xe</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- TAB 3: LIST & PRINT -->
+    <div id="vehicle-list" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Danh sách đăng ký sử dụng xe công vụ</h3>
+            <p class="text-xs text-slate-500">Viên chức theo dõi trạng thái, in Giấy đề nghị sử dụng xe hoặc xóa đăng ký của mình.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">STT</th>
+                <th class="px-4 py-3">Người đề nghị / Bộ phận</th>
+                <th class="px-4 py-3">Thời gian</th>
+                <th class="px-4 py-3">Địa điểm &amp; Mục đích</th>
+                <th class="px-4 py-3 text-center">Trạng thái</th>
+                <th class="px-4 py-3 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="vehicleTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- HIDDEN PRINT AREA (A4 Portrait) -->
+  <div id="printArea" class="hidden doc-font text-black bg-white mx-auto" style="max-width: 160mm; font-size: 14pt; line-height: 1.15; letter-spacing: -0.15pt;">
+    <table style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 16pt;">
+      <tr>
+        <td style="width: 45%; text-align: center; vertical-align: top; border: none; padding: 0 4pt 0 0; line-height: 1.2;">
+          <div style="font-size: 10.5pt; white-space: nowrap; letter-spacing: -0.35pt;">SỞ KHOA HỌC VÀ CÔNG NGHỆ ĐÀ NẴNG</div>
+          <div style="font-size: 10.5pt; font-weight: bold; white-space: nowrap; letter-spacing: -0.3pt;">TRUNG TÂM ỨNG DỤNG KHOA HỌC</div>
+          <div style="font-size: 10.5pt; font-weight: bold; white-space: nowrap; letter-spacing: -0.3pt;">CÔNG NGHỆ VÀ TIÊU CHUẨN</div>
+          <div style="font-size: 10.5pt; font-weight: bold; white-space: nowrap; letter-spacing: -0.3pt;">ĐO LƯỜNG CHẤT LƯỢNG</div>
+          <div style="width: 110px; border-bottom: 1px solid #000; margin: 3px auto 0 auto;"></div>
+        </td>
+        <td style="width: 55%; text-align: center; vertical-align: top; border: none; padding: 0 0 0 4pt; line-height: 1.2;">
+          <div style="font-size: 13pt; font-weight: bold; white-space: nowrap; letter-spacing: -0.5pt;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+          <div style="font-size: 13pt; font-weight: bold; white-space: nowrap;">Độc lập - Tự do - Hạnh phúc</div>
+          <div style="width: 165px; border-bottom: 1px solid #000; margin: 3px auto 0 auto;"></div>
+          <div id="pDateLine" style="font-size: 14pt; font-style: italic; margin-top: 14pt; white-space: nowrap; letter-spacing: -0.2pt;">Đà Nẵng, ngày &nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp; năm 2026</div>
+        </td>
+      </tr>
+    </table>
+
+    <div style="text-align: center; font-size: 14pt; font-weight: bold; text-transform: uppercase; margin: 16pt 0 14pt 0;">
+      GIẤY ĐỀ NGHỊ SỬ DỤNG XE Ô TÔ
+    </div>
+
+    <div style="font-size: 14pt; text-align: justify; margin-bottom: 6pt; text-indent: 12.7mm; line-height: 1.15;">
+      Kính gửi: Giám đốc Trung tâm Ứng dụng khoa học công nghệ và Tiêu chuẩn Đo lường Chất lượng Đà Nẵng
+    </div>
+
+    <div style="font-size: 14pt; text-align: justify; line-height: 1.15;">
+      <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
+        <span>Họ và tên người đề nghị sử dụng xe: </span>
+        <span id="pName" style="font-weight: bold;"></span>
+      </div>
+      <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
+        <span>Chức vụ, chức danh: </span>
+        <span id="pRole"></span>
+      </div>
+      <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
+        <span>Bộ phận công tác: </span>
+        <span id="pDept"></span>
+      </div>
+      <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
+        <span>Mục đích sử dụng xe: </span>
+        <span id="pPurpose"></span>
+      </div>
+      <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
+        <span>Số lượng người trong đoàn: </span>
+        <span id="pPeople"></span>
+      </div>
+      <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
+        <span>Thời gian đi công tác: Từ ngày </span>
+        <span id="pFromDate" style="font-weight: bold;"></span>
+        <span> đến ngày </span>
+        <span id="pToDate" style="font-weight: bold;"></span>
+      </div>
+      <div style="text-indent: 12.7mm; margin-bottom: 6pt;">
+        <span>Địa điểm đến: </span>
+        <span id="pDestination"></span>
+      </div>
+      <div id="pFlightRow" class="hidden" style="text-indent: 12.7mm; margin-bottom: 6pt;">
+        <span>Thông tin chuyến bay: </span>
+        <span id="pFlight"></span>
+      </div>
+    </div>
+
+    <div style="font-size: 14pt; text-align: justify; text-indent: 12.7mm; margin-top: 6pt; margin-bottom: 14pt; line-height: 1.15;">
+      Kính đề nghị Lãnh đạo Trung tâm Ứng dụng khoa học công nghệ và Tiêu chuẩn Đo lường Chất lượng Đà Nẵng xem xét và phê duyệt./.
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; border: none; text-align: center; font-size: 14pt; margin-top: 10pt;">
+      <tr>
+        <td style="width: 50%; vertical-align: top; font-weight: bold; border: none; padding: 0;">Trưởng phòng TH-HC</td>
+        <td style="width: 50%; vertical-align: top; font-weight: bold; border: none; padding: 0;">Người đề nghị</td>
+      </tr>
+      <tr>
+        <td style="height: 75pt; border: none;"></td>
+        <td id="pSignName" style="height: 75pt; vertical-align: bottom; font-weight: bold; border: none;"></td>
+      </tr>
+    </table>
+
+    <div style="text-align: center; margin-top: 32pt;">
+      <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">Ý KIẾN CỦA LÃNH ĐẠO TRUNG TÂM</div>
+      <div id="pLeaderOpinion" style="font-size: 14pt; font-style: italic; margin-top: 10pt;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: XEM CHI TIẾT & DUYỆT LỊCH XE -->
+  <div id="dayDetailModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print" onclick="if(event.target === this) closeDayModal()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-blue-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 id="modalDayTitle" class="text-base font-bold">Chi tiết lịch xe</h3>
+          <p class="text-xs text-blue-200">Lãnh đạo có thể chọn Duyệt / Từ chối và nhập mật khẩu xác nhận</p>
+        </div>
+        <button onclick="closeDayModal()" class="text-blue-100 hover:text-white p-1 rounded-lg hover:bg-blue-800/60 transition" title="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="modalEventsList" class="p-5 space-y-4 overflow-y-auto flex-1"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeDayModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ttud_tdc_vehicle_requests_v2";
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbx-VhPsrzI8XaW3xyvaVuysgnU1Wz0YmxRB48M5tTlV5dZwGb1D2uZjvWczFS2D930h/exec";
+
+    let calDate = new Date();
+    let vehicleRequests = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").filter(r => r && r.name);
+
+    function showSyncBanner(msg, type = 'info') {
+      const el = document.getElementById('syncBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-rose-50', 'text-rose-700', 'border-rose-200', 'bg-blue-50', 'text-blue-700', 'border-blue-200');
+      if (type === 'success') el.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+      else if (type === 'error') el.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+      else el.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+      if (type === 'success') {
+        setTimeout(() => el.classList.add('hidden'), 3000);
+      }
+    }
+
+    function initDateBadge() {
+      const now = new Date();
+      const opts = { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' };
+      document.getElementById('currentDateBadge').textContent = now.toLocaleDateString('vi-VN', opts);
+      const todayStr = now.toISOString().split('T')[0];
+      document.getElementById('vFromDate').value = todayStr;
+      document.getElementById('vToDate').value = todayStr;
+    }
+
+    function showVehicleTab(tab) {
+      ['calendar', 'register', 'list'].forEach(t => {
+        document.getElementById('vehicle-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('vtab-' + t);
+        if (t === tab) {
+          btn.classList.add('bg-blue-900', 'text-white');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('bg-blue-900', 'text-white');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'list') renderVehicleTable();
+    }
+
+    function normalizeDateISO(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const vn = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (vn) return `${vn[3]}-${vn[2].padStart(2, '0')}-${vn[1].padStart(2, '0')}`;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function normalizeRecord(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const get = (...keys) => {
+        for (const k of keys) {
+          if (raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== '') {
+            return String(raw[k]).trim();
+          }
+        }
+        return '';
+      };
+      const id = get('id', 'Mã phiếu', 'maPhieu');
+      const name = get('name', 'Họ và tên người đề nghị', 'Họ và tên');
+      if (!id && !name) return null;
+      return {
+        id: id || ('VX-' + Math.random().toString(36).slice(2, 8)),
+        createdAt: get('createdAt', 'Ngày tạo'),
+        name: name,
+        role: get('role', 'Chức vụ', 'Chức vụ, chức danh'),
+        dept: get('dept', 'Bộ phận công tác', 'Bộ phận'),
+        people: get('people', 'Số lượng người trong đoàn', 'Số người') || '1',
+        fromDate: normalizeDateISO(get('fromDate', 'Từ ngày')),
+        toDate: normalizeDateISO(get('toDate', 'Đến ngày') || get('fromDate', 'Từ ngày')),
+        destination: get('destination', 'Địa điểm đến', 'Địa điểm'),
+        purpose: get('purpose', 'Mục đích sử dụng xe', 'Mục đích'),
+        flight: get('flight', 'Thông tin chuyến bay (nếu đón/tiễn sân bay)', 'Thông tin chuyến bay'),
+        status: get('status', 'Trạng thái duyệt', 'Trạng thái') || 'Chờ duyệt',
+        leaderNote: get('leaderNote', 'Ý kiến Lãnh đạo Trung tâm', 'Ý kiến Lãnh đạo')
+      };
+    }
+
+    async function loadFromSheet(showNotice = false) {
+      if (!SHEET_API_URL) return;
+      if (showNotice) showSyncBanner('Đang đồng bộ dữ liệu từ Google Sheets...', 'info');
+      try {
+        const res = await fetch(SHEET_API_URL + '?action=list&t=' + Date.now());
+        const json = await res.json();
+        if (json.ok && Array.isArray(json.data)) {
+          vehicleRequests = json.data.map(normalizeRecord).filter(Boolean);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicleRequests));
+          updateDashboardStats();
+          renderCalendar();
+          renderVehicleTable();
+          if (showNotice) showSyncBanner('Đã đồng bộ dữ liệu mới nhất từ Google Sheets!', 'success');
+        } else {
+          if (showNotice) showSyncBanner('Không đọc được dữ liệu từ Google Sheets: ' + (json.error || 'Lỗi không xác định'), 'error');
+        }
+      } catch (err) {
+        console.warn('Lỗi tải Google Sheets:', err);
+        if (showNotice) showSyncBanner('Lỗi kết nối Google Sheets. Đang hiển thị dữ liệu lưu tạm trên máy.', 'error');
+      }
+    }
+
+    async function postToSheet(payload) {
+      if (!SHEET_API_URL) return { ok: true };
+      try {
+        const res = await fetch(SHEET_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch {
+          return { ok: false, error: 'Phản hồi từ Apps Script không hợp lệ (có thể chưa cấp quyền Bất kỳ ai).' };
+        }
+      } catch (err) {
+        return { ok: false, error: 'Lỗi kết nối mạng tới Google Sheets: ' + err.message };
+      }
+    }
+
+    function saveVehicleRequests() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vehicleRequests));
+      updateDashboardStats();
+    }
+
+    function updateDashboardStats() {
+      document.getElementById('statVehicleCount').textContent = vehicleRequests.length;
+      const todayStr = new Date().toISOString().split('T')[0];
+      const busyToday = vehicleRequests.find(r => r.status === 'Đã duyệt' && r.fromDate <= todayStr && r.toDate >= todayStr);
+      const el = document.getElementById('statVehicleToday');
+      if (busyToday) {
+        el.textContent = 'Đang có lịch';
+        el.className = 'text-amber-600';
+      } else {
+        el.textContent = 'Sẵn sàng';
+        el.className = 'text-emerald-700';
+      }
+    }
+
+    function hasOverlap(fromDate, toDate) {
+      return vehicleRequests.find(r => r.status === 'Đã duyệt' && !(toDate < r.fromDate || fromDate > r.toDate));
+    }
+
+    async function submitVehicleRequest(e) {
+      e.preventDefault();
+      const fromDate = document.getElementById('vFromDate').value;
+      const toDate = document.getElementById('vToDate').value;
+
+      if (toDate < fromDate) {
+        alert('Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu!');
+        return;
+      }
+
+      const conflict = hasOverlap(fromDate, toDate);
+      if (conflict) {
+        const proceed = confirm(`Cảnh báo: Xe công vụ đã có lịch ĐÃ DUYỆT từ ${formatDateVN(conflict.fromDate)} đến ${formatDateVN(conflict.toDate)} (${conflict.dept} - ${conflict.name}). Bạn vẫn muốn gửi đăng ký chờ xem xét?`);
+        if (!proceed) return;
+      }
+
+      const req = {
+        id: 'VX-' + Date.now(),
+        createdAt: new Date().toLocaleString('vi-VN'),
+        name: document.getElementById('vName').value.trim(),
+        role: document.getElementById('vRole').value.trim(),
+        dept: document.getElementById('vDept').value,
+        people: document.getElementById('vPeople').value,
+        fromDate,
+        toDate,
+        destination: document.getElementById('vDestination').value.trim(),
+        purpose: document.getElementById('vPurpose').value.trim(),
+        flight: document.getElementById('vFlight').value.trim(),
+        status: 'Chờ duyệt',
+        leaderNote: ''
+      };
+
+      const submitBtn = document.getElementById('btnSubmitVehicle');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Đang gửi lên Google Sheets...';
+      }
+
+      try {
+        const res = await postToSheet({ action: 'create', data: req });
+        if (!res || !res.ok) {
+          alert('Chưa lưu được lên Google Sheets:\n' + ((res && res.error) || 'Vui lòng kiểm tra lại triển khai Apps Script!'));
+          return;
+        }
+        await loadFromSheet();
+        document.getElementById('vehicleForm').reset();
+        initDateBadge();
+        alert('Đã gửi đăng ký sử dụng xe thành công lên Google Sheets!\n\nLƯU Ý: Vui lòng nhấn nút "In phiếu" tại mục Danh sách & In phiếu để in Giấy đề nghị sử dụng xe và trình Lãnh đạo ký phê duyệt.');
+        showVehicleTab('list');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Gửi đăng ký xe';
+        }
+      }
+    }
+
+    async function deleteVehicleRequest(id) {
+      if (!confirm('Bạn có chắc muốn xóa đăng ký này?')) return;
+      const res = await postToSheet({ action: 'delete', id: id });
+      if (res && res.ok) {
+        await loadFromSheet();
+      } else {
+        vehicleRequests = vehicleRequests.filter(item => item.id !== id);
+        saveVehicleRequests();
+        renderVehicleTable();
+        renderCalendar();
+      }
+    }
+
+    function printVehicleSlip(id) {
+      const r = vehicleRequests.find(item => item.id === id);
+      if (!r) return;
+      const now = new Date();
+      document.getElementById('pDateLine').textContent = `Đà Nẵng, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+      document.getElementById('pName').textContent = r.name;
+      document.getElementById('pRole').textContent = r.role;
+      document.getElementById('pDept').textContent = r.dept;
+      document.getElementById('pPurpose').textContent = r.purpose;
+      document.getElementById('pPeople').textContent = r.people + ' người';
+      document.getElementById('pFromDate').textContent = formatDateVN(r.fromDate);
+      document.getElementById('pToDate').textContent = formatDateVN(r.toDate);
+      document.getElementById('pDestination').textContent = r.destination;
+      document.getElementById('pSignName').textContent = r.name;
+
+      const flightRow = document.getElementById('pFlightRow');
+      if (r.flight) {
+        flightRow.classList.remove('hidden');
+        document.getElementById('pFlight').textContent = r.flight;
+      } else {
+        flightRow.classList.add('hidden');
+      }
+
+      document.getElementById('pLeaderOpinion').textContent = r.leaderNote ? `${r.status}: ${r.leaderNote}` : '';
+
+      const printArea = document.getElementById('printArea');
+      printArea.classList.remove('hidden');
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    function formatDateVN(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function renderVehicleTable() {
+      const tbody = document.getElementById('vehicleTableBody');
+      if (vehicleRequests.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Chưa có lượt đăng ký xe nào.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = vehicleRequests.map((r, i) => {
+        const badgeClass =
+          r.status === 'Đã duyệt' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+          r.status === 'Từ chối' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+          'bg-amber-50 text-amber-700 border-amber-200';
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-3 text-slate-500">${i + 1}</td>
+            <td class="px-4 py-3">
+              <div class="font-semibold text-slate-800">${r.name}</div>
+              <div class="text-xs text-slate-500">${r.dept}</div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-xs">
+              <div>Từ: <strong>${formatDateVN(r.fromDate)}</strong></div>
+              <div>Đến: <strong>${formatDateVN(r.toDate)}</strong></div>
+            </td>
+            <td class="px-4 py-3">
+              <div class="font-medium text-slate-800">${r.destination}</div>
+              <div class="text-xs text-slate-500 line-clamp-1">${r.purpose}</div>
+              ${r.leaderNote ? `<div class="text-xs text-blue-700 mt-0.5 italic">Ý kiến: ${r.leaderNote}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${badgeClass}">${r.status}</span>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="printVehicleSlip('${r.id}')" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1 rounded text-xs font-medium">In phiếu</button>
+              <button onclick="deleteVehicleRequest('${r.id}')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded text-xs font-medium">Xóa</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function changeCalMonth(delta) {
+      if (delta === 0) calDate = new Date();
+      else calDate.setMonth(calDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      document.getElementById('calendarTitle').textContent = `Tháng ${month + 1}/${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      let startWeekday = firstDay.getDay();
+      startWeekday = startWeekday === 0 ? 6 : startWeekday - 1;
+
+      const grid = document.getElementById('calendarGrid');
+      const cells = [];
+
+      for (let i = 0; i < startWeekday; i++) {
+        cells.push('<div class="min-h-[72px] bg-slate-50 rounded-lg border border-slate-100"></div>');
+      }
+
+      const todayIso = new Date().toISOString().split('T')[0];
+
+      for (let d = 1; d <= lastDay.getDate(); d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const events = vehicleRequests.filter(r => r.fromDate <= iso && r.toDate >= iso);
+        const isToday = iso === todayIso;
+        const evHtml = events.slice(0, 2).map(ev => {
+          const color = ev.status === 'Đã duyệt' ? 'bg-emerald-500 text-white' : ev.status === 'Từ chối' ? 'bg-rose-400 text-white' : 'bg-amber-400 text-slate-900';
+          const shortStatus = ev.status === 'Đã duyệt' ? 'Đã duyệt' : ev.status === 'Từ chối' ? 'Từ chối' : 'Chờ duyệt';
+          return `<div class="text-[10px] leading-tight px-1 py-0.5 rounded truncate font-medium ${color}" title="${shortStatus} - ${ev.dept} (${ev.name}) đi ${ev.destination}">${shortStatus}: ${ev.dept.replace('Phòng ', '')}</div>`;
+        }).join('');
+        const more = events.length > 2 ? `<div class="text-[10px] text-slate-500">+${events.length - 2} lịch</div>` : '';
+
+        const clickAttr = events.length > 0 ? `onclick="showDayDetail('${iso}')"` : '';
+        const cursorClass = events.length > 0 ? 'cursor-pointer hover:border-blue-400' : '';
+        cells.push(`
+          <div ${clickAttr} class="min-h-[76px] p-1 rounded-lg border ${isToday ? 'border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-white'} ${cursorClass} flex flex-col gap-0.5 transition">
+            <div class="text-xs font-bold ${isToday ? 'text-blue-700' : 'text-slate-700'}">${d}</div>
+            ${evHtml}
+            ${more}
+          </div>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
+    }
+
+    function closeDayModal() {
+      const m = document.getElementById('dayDetailModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function selectModalAction(id, status) {
+      const hidden = document.getElementById('action-' + id);
+      if (hidden) hidden.value = status;
+      const btnApprove = document.getElementById('btn-approve-' + id);
+      const btnReject = document.getElementById('btn-reject-' + id);
+      const noteInput = document.getElementById('note-' + id);
+
+      if (status === 'Đã duyệt') {
+        btnApprove.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold border transition bg-emerald-600 text-white border-emerald-600 shadow-xs';
+        btnReject.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold border transition bg-white text-rose-700 border-rose-300 hover:bg-rose-50';
+        if (noteInput && (!noteInput.value || noteInput.value === 'Không duyệt')) {
+          noteInput.placeholder = 'Ý kiến Lãnh đạo (mặc định: Đồng ý điều xe)';
+        }
+      } else {
+        btnReject.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold border transition bg-rose-600 text-white border-rose-600 shadow-xs';
+        btnApprove.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold border transition bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50';
+        if (noteInput) noteInput.placeholder = 'Nhập lý do từ chối (nếu có)...';
+      }
+    }
+
+    async function confirmModalApproval(id) {
+      const newStatus = document.getElementById('action-' + id)?.value || '';
+      const pin = (document.getElementById('pin-' + id)?.value || '').trim();
+      const rawNote = (document.getElementById('note-' + id)?.value || '').trim();
+      const errEl = document.getElementById('err-' + id);
+      const submitBtn = document.getElementById('submit-' + id);
+
+      errEl.classList.add('hidden');
+      if (!newStatus) {
+        errEl.textContent = 'Vui lòng chọn "Duyệt" hoặc "Từ chối" trước khi xác nhận.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!pin) {
+        errEl.textContent = 'Vui lòng nhập mật khẩu Lãnh đạo.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const leaderNote = rawNote || (newStatus === 'Đã duyệt' ? 'Đồng ý điều xe' : 'Không duyệt');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang xử lý...';
+
+      const res = await postToSheet({ action: 'updateStatus', id, status: newStatus, leaderNote, pin });
+      if (res && res.ok) {
+        closeDayModal();
+        await loadFromSheet();
+        alert(`Đã cập nhật trạng thái trên Google Sheets: ${newStatus}!`);
+      } else {
+        errEl.textContent = (res && res.error) || 'Sai mật khẩu hoặc lỗi cập nhật!';
+        errEl.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Xác nhận';
+      }
+    }
+
+    function showDayDetail(iso) {
+      const events = vehicleRequests.filter(r => r.fromDate <= iso && r.toDate >= iso);
+      if (events.length === 0) return;
+
+      document.getElementById('modalDayTitle').textContent = `Tình trạng xe ngày ${formatDateVN(iso)}`;
+      const listEl = document.getElementById('modalEventsList');
+
+      listEl.innerHTML = events.map((ev, idx) => {
+        const badgeClass =
+          ev.status === 'Đã duyệt' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+          ev.status === 'Từ chối' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+          'bg-amber-50 text-amber-700 border-amber-200';
+        const safeId = String(ev.id).replace(/'/g, "\'");
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-800">${idx + 1}. ${ev.name}</div>
+                <div class="text-xs text-slate-500">${ev.dept}${ev.role ? ' • ' + ev.role : ''}</div>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${badgeClass}">${ev.status}</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-1.5 text-xs text-slate-700 bg-white rounded-lg p-3 border border-slate-100">
+              <div><span class="text-slate-500">Thời gian:</span> <strong>${formatDateVN(ev.fromDate)}</strong> → <strong>${formatDateVN(ev.toDate)}</strong></div>
+              <div><span class="text-slate-500">Địa điểm:</span> ${ev.destination || '—'}</div>
+              <div><span class="text-slate-500">Mục đích:</span> ${ev.purpose || '—'}</div>
+              <div><span class="text-slate-500">Số người:</span> ${ev.people || '1'} người</div>
+              ${ev.leaderNote ? `<div class="text-blue-700 italic pt-1 border-t border-slate-100">Ý kiến Lãnh đạo: ${ev.leaderNote}</div>` : ''}
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 space-y-2.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Dành cho Lãnh đạo duyệt xe</div>
+              <input type="hidden" id="action-${ev.id}" value="" />
+              <div class="flex gap-2">
+                <button type="button" id="btn-approve-${ev.id}" onclick="selectModalAction('${safeId}', 'Đã duyệt')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold border transition bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50">✓ Duyệt</button>
+                <button type="button" id="btn-reject-${ev.id}" onclick="selectModalAction('${safeId}', 'Từ chối')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold border transition bg-white text-rose-700 border-rose-300 hover:bg-rose-50">✕ Từ chối</button>
+              </div>
+              <input type="text" id="note-${ev.id}" placeholder="Ý kiến Lãnh đạo (không bắt buộc)..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+              <div class="flex gap-2">
+                <input type="password" id="pin-${ev.id}" placeholder="Nhập mật khẩu Lãnh đạo..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white" />
+                <button type="button" id="submit-${ev.id}" onclick="confirmModalApproval('${safeId}')" class="px-4 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold transition whitespace-nowrap">Xác nhận</button>
+              </div>
+              <div id="err-${ev.id}" class="hidden text-xs text-rose-600 font-medium"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const m = document.getElementById('dayDetailModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    initDateBadge();
+    updateDashboardStats();
+    renderCalendar();
+    loadFromSheet();
+  </script>
+</body>
+</html>
