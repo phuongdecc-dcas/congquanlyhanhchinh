@@ -53,12 +53,14 @@
         </svg>
         <span>Đánh giá viên chức</span>
       </button>
-<button onclick="showSection('report')" id="nav-report" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-blue-100 hover:bg-blue-800/50 hover:text-white">
-  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-  </svg>
-  <span>Báo cáo tháng</span>
-</button>
+
+      <button onclick="showSection('report')" id="nav-report" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-blue-100 hover:bg-blue-800/50 hover:text-white">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Báo cáo tháng</span>
+      </button>
+
       <button onclick="showSection('vehicle')" id="nav-vehicle" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-blue-100 hover:bg-blue-800/50 hover:text-white">
         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17h8M5 17a2 2 0 104 0m6 0a2 2 0 104 0M3 13l2-5a2 2 0 011.9-1.4h10.2A2 2 0 0119 8l2 5v4h-2m-14 0H3v-4h18" />
@@ -126,7 +128,26 @@
               </div>
             </div>
 
-            <!-- Card 2: Quản lý xe công vụ -->
+            <!-- Card 2: Báo cáo tháng -->
+            <div onclick="showSection('report')" class="cursor-pointer group bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <span class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">Đang hoạt động</span>
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 group-hover:text-sky-800 transition">Báo cáo tháng</h4>
+                <p class="text-sm text-slate-500 mt-1.5">Cập nhật báo cáo Nhiệm vụ &amp; Đề án, Dịch vụ hằng tháng và Nội dung khác theo từng phòng chuyên môn.</p>
+              </div>
+              <div class="mt-5 text-sm font-semibold text-sky-700 flex items-center gap-1">
+                Mở ngay <span>→</span>
+              </div>
+            </div>
+
+            <!-- Card 3: Quản lý xe công vụ -->
             <div onclick="showSection('vehicle')" class="cursor-pointer group bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-4">
@@ -147,24 +168,7 @@
           </div>
         </div>
       </section>
-      <!-- Card: Báo cáo tháng -->
-<div onclick="showSection('report')" class="cursor-pointer group bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
-  <div>
-    <div class="flex items-center justify-between mb-4">
-      <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      </div>
-      <span class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">Đang hoạt động</span>
-    </div>
-    <h4 class="text-lg font-bold text-slate-800 group-hover:text-sky-800 transition">Báo cáo tháng</h4>
-    <p class="text-sm text-slate-500 mt-1.5">Cập nhật báo cáo Nhiệm vụ &amp; Đề án, Dịch vụ hằng tháng và Nội dung khác theo từng phòng chuyên môn.</p>
-  </div>
-  <div class="mt-5 text-sm font-semibold text-sky-700 flex items-center gap-1">
-    Mở ngay <span>→</span>
-  </div>
-</div>
+
       <!-- SECTION: ĐÁNH GIÁ VIÊN CHỨC -->
       <section id="section-eval" class="hidden h-full flex flex-col space-y-3">
         <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
@@ -177,26 +181,28 @@
           <iframe src="https://phuongdecc-dcas.github.io/danh-gia-vien-chuc/" class="w-full h-full min-h-[75vh] border-0" title="Đánh giá viên chức"></iframe>
         </div>
       </section>
-<!-- SECTION: BÁO CÁO THÁNG -->
-<section id="section-report" class="hidden h-full flex flex-col space-y-3">
-  <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
-    <div class="text-sm font-medium text-slate-700">
-      Hệ thống Báo cáo Nhiệm vụ, Dịch vụ &amp; Nội dung khác
-    </div>
-    <a href="https://script.google.com/macros/s/AKfycbymUNPqZSVyU6BMAbRqguE-pAkxQ562ZQVKv9R1eM1bel-aEWmHlcnjSwBwEKIppYU4/exec" target="_blank" rel="noopener" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-      Mở toàn màn hình ↗
-    </a>
-  </div>
-  <div class="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden min-h-[75vh]">
-    <iframe
-      src="https://script.google.com/macros/s/AKfycbymUNPqZSVyU6BMAbRqguE-pAkxQ562ZQVKv9R1eM1bel-aEWmHlcnjSwBwEKIppYU4/exec"
-      class="w-full h-full min-h-[75vh] border-0"
-      allowfullscreen
-      loading="lazy"
-      title="Báo cáo tháng">
-    </iframe>
-  </div>
-</section>
+
+      <!-- SECTION: BÁO CÁO THÁNG -->
+      <section id="section-report" class="hidden h-full flex flex-col space-y-3">
+        <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-sm font-medium text-slate-700">
+            Hệ thống Báo cáo Nhiệm vụ, Dịch vụ &amp; Nội dung khác
+          </div>
+          <a href="https://script.google.com/macros/s/AKfycbymUNPqZSVyU6BMAbRqguE-pAkxQ562ZQVKv9R1eM1bel-aEWmHlcnjSwBwEKIppYU4/exec" target="_blank" rel="noopener" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            Mở toàn màn hình ↗
+          </a>
+        </div>
+        <div class="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden min-h-[75vh]">
+          <iframe
+            src="https://script.google.com/macros/s/AKfycbymUNPqZSVyU6BMAbRqguE-pAkxQ562ZQVKv9R1eM1bel-aEWmHlcnjSwBwEKIppYU4/exec"
+            class="w-full h-full min-h-[75vh] border-0"
+            allowfullscreen
+            loading="lazy"
+            title="Báo cáo tháng">
+          </iframe>
+        </div>
+      </section>
+
       <!-- SECTION: QUẢN LÝ XE CÔNG VỤ -->
       <section id="section-vehicle" class="hidden h-full flex flex-col space-y-3">
         <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
