@@ -680,7 +680,7 @@
       );
     }
 
-    function submitVehicleRequest(e) {
+    async function submitVehicleRequest(e) {
       e.preventDefault();
       const fromDate = document.getElementById('vFromDate').value;
       const toDate = document.getElementById('vToDate').value;
@@ -714,13 +714,35 @@
         leaderNote: ''
       };
 
-      vehicleRequests.unshift(req);
-      saveVehicleRequests();
-      postToSheet({ action: 'create', data: req });
-      document.getElementById('vehicleForm').reset();
-      initDateBadge();
-      alert('Đã gửi đăng ký sử dụng xe thành công!\n\nLƯU Ý QUAN TRỌNG: Vui lòng nhấn nút "In phiếu" tại mục Danh sách & In phiếu để in Giấy đề nghị sử dụng xe và trình Lãnh đạo ký phê duyệt.');
-      showVehicleTab('list');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Đang gửi lên Google Sheets...';
+      }
+
+      try {
+        if (SHEET_API_URL) {
+          const res = await postToSheet({ action: 'create', data: req });
+          if (!res || !res.ok) {
+            alert('Chưa lưu được lên Google Sheets: ' + ((res && res.error) || 'Vui lòng kiểm tra lại triển khai Apps Script!'));
+            return;
+          }
+          await loadFromSheet();
+        } else {
+          vehicleRequests.unshift(req);
+          saveVehicleRequests();
+        }
+
+        document.getElementById('vehicleForm').reset();
+        initDateBadge();
+        alert('Đã gửi đăng ký sử dụng xe thành công lên Google Sheets!\n\nLƯU Ý QUAN TRỌNG: Vui lòng nhấn nút "In phiếu" tại mục Danh sách & In phiếu để in Giấy đề nghị sử dụng xe và trình Lãnh đạo ký phê duyệt.');
+        showVehicleTab('list');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Gửi đăng ký xe';
+        }
+      }
     }
 
     function approveVehicleRequest(id, newStatus) {
