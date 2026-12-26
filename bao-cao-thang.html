@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo Nhiệm vụ, Dịch vụ &amp; Nội dung khác - Trung tâm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .rpt-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      background: #fff;
+      color: #1e293b;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .rpt-input:focus {
+      border-color: #1e3a8a;
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+    }
+    .rpt-input:read-only, .rpt-input:disabled {
+      background: #f8fafc;
+      color: #475569;
+    }
+    textarea.rpt-input {
+      resize: vertical;
+      min-height: 68px;
+    }
+    .rpt-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.75rem;
+      margin-bottom: 0.25rem;
+      color: #334155;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 18px;
+      background: #1e293b;
+      color: #fff;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      z-index: 999;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen p-4 lg:p-6">
+
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Banner đồng bộ Cổng Hành chính -->
+    <div class="bg-gradient-to-r from-blue-900 to-indigo-800 rounded-2xl p-5 text-white shadow-md">
+      <h1 class="text-lg sm:text-xl font-bold uppercase tracking-wide">
+        Hệ thống Báo cáo Nhiệm vụ, Dịch vụ &amp; Nội dung khác
+      </h1>
+      <p class="text-blue-100 text-xs sm:text-sm mt-1">
+        Trung tâm Ứng dụng khoa học công nghệ và Tiêu chuẩn Đo lường Chất lượng Đà Nẵng
+      </p>
+    </div>
+
+    <!-- Sub-tabs -->
+    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
+      <button id="btnTabTask" onclick="switchTab('task')" class="px-4 py-2 rounded-lg text-sm font-semibold transition bg-blue-900 text-white shadow-sm">
+        1. Báo cáo Nhiệm vụ &amp; Đề án
+      </button>
+      <button id="btnTabService" onclick="switchTab('service')" class="px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        2. Báo cáo Dịch vụ hằng tháng
+      </button>
+      <button id="btnTabOther" onclick="switchTab('other')" class="px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+        3. Báo cáo Nội dung khác
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+      <div class="md:col-span-2">
+        <label for="monthSelect" class="rpt-label">Tháng báo cáo</label>
+        <select id="monthSelect" class="rpt-input"></select>
+      </div>
+      <div class="md:col-span-4">
+        <label for="roomSelect" class="rpt-label">Tên phòng chuyên môn</label>
+        <select id="roomSelect" class="rpt-input" onchange="refreshCurrentTab()">
+          <option value="ALL">-- Tất cả các phòng --</option>
+        </select>
+      </div>
+      <div id="programFilterWrap" class="md:col-span-4">
+        <label for="programSelect" class="rpt-label">Đề án / Dự án / Chương trình / Kế hoạch</label>
+        <select id="programSelect" class="rpt-input">
+          <option value="ALL">-- Tất cả đề án / kế hoạch --</option>
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <button onclick="refreshCurrentTab()" class="w-full px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition shadow-sm">
+          Tải dữ liệu
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: NHIỆM VỤ -->
+    <div id="tabTaskView" class="space-y-4">
+      <div id="summaryBar" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-blue-900 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Tổng số nhiệm vụ</div>
+          <div id="kpiTotal" class="text-2xl font-bold text-blue-900 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-rose-700 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Chưa thực hiện / Tồn đọng</div>
+          <div id="kpiPending" class="text-2xl font-bold text-rose-700 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-sky-700 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Nhiệm vụ trong tháng</div>
+          <div id="kpiCurrent" class="text-2xl font-bold text-sky-700 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-emerald-700 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Giải ngân / Kinh phí giao</div>
+          <div id="kpiBudget" class="text-base font-bold text-emerald-700 mt-1">0 / 0 đ</div>
+        </div>
+      </div>
+
+      <div id="taskList" class="space-y-3"></div>
+
+      <div id="saveTaskBar" class="hidden flex justify-end pt-2">
+        <button onclick="saveAllTasks()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition">
+          💾 Lưu toàn bộ cập nhật nhiệm vụ
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 2: DỊCH VỤ -->
+    <div id="tabServiceView" class="hidden space-y-4">
+      <div id="serviceHint" class="hidden bg-sky-50 border border-sky-200 border-l-4 border-l-sky-600 rounded-xl p-3 text-sm text-slate-700">
+        <span class="font-bold text-sky-800">Lưu ý:</span> Để nhập và lưu báo cáo dịch vụ, vui lòng chọn cụ thể <b>1 Tên phòng chuyên môn</b> ở phía trên.
+      </div>
+      <div id="serviceList" class="space-y-3"></div>
+      <div id="saveServiceBar" class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button onclick="addServiceRow()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition">
+          + Thêm mảng dịch vụ
+        </button>
+        <button onclick="saveAllServices()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition">
+          💾 Lưu báo cáo dịch vụ
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 3: NỘI DUNG KHÁC -->
+    <div id="tabOtherView" class="hidden space-y-4">
+      <div id="otherHint" class="hidden bg-sky-50 border border-sky-200 border-l-4 border-l-sky-600 rounded-xl p-3 text-sm text-slate-700">
+        <span class="font-bold text-sky-800">Lưu ý:</span> Để nhập và lưu báo cáo nội dung khác, vui lòng chọn cụ thể <b>1 Tên phòng chuyên môn</b> ở phía trên.
+      </div>
+      <div id="otherList" class="space-y-3"></div>
+      <div id="saveOtherBar" class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button onclick="addOtherRow()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition">
+          + Thêm hoạt động khác
+        </button>
+        <button onclick="saveAllOthers()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition">
+          💾 Lưu báo cáo nội dung khác
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentTab = 'task';
+    let serviceRows = [];
+    let otherRows = [];
+    let ALL_SERVICE_AREAS = [];
+
+    const OTHER_GROUPS = [
+      'Hành chính / Tổ chức',
+      'Đào tạo / Tập huấn',
+      'Hội nghị / Hội thảo',
+      'Truyền thông / Phối hợp',
+      'Tham mưu / Đề xuất',
+      'Khác'
+    ];
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? '#b91c1c' : '#15803d';
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3500);
+    }
+
+    function fmtMoney(n) { return Number(n || 0).toLocaleString('vi-VN') + ' đ'; }
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function getFilteredServiceAreas(selectedRoom) {
+      const seen = new Set();
+      const list = [];
+      ALL_SERVICE_AREAS.forEach(item => {
+        const a = (typeof item === 'string') ? item : item.area;
+        const r = (typeof item === 'string') ? '' : (item.room || '');
+        const match = (selectedRoom === 'ALL') || (r === '') || (r === selectedRoom);
+        if (match && a && !seen.has(a)) {
+          seen.add(a);
+          list.push(a);
+        }
+      });
+      return list;
+    }
+
+    function setTabStyle(btnId, active) {
+      const el = document.getElementById(btnId);
+      if (active) {
+        el.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-blue-900 text-white shadow-sm';
+      } else {
+        el.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      setTabStyle('btnTabTask', tab === 'task');
+      setTabStyle('btnTabService', tab === 'service');
+      setTabStyle('btnTabOther', tab === 'other');
+
+      document.getElementById('tabTaskView').classList.toggle('hidden', tab !== 'task');
+      document.getElementById('tabServiceView').classList.toggle('hidden', tab !== 'service');
+      document.getElementById('tabOtherView').classList.toggle('hidden', tab !== 'other');
+      document.getElementById('programFilterWrap').classList.toggle('hidden', tab !== 'task');
+      refreshCurrentTab();
+    }
+
+    function refreshCurrentTab() {
+      if (currentTab === 'task') loadTasks();
+      else if (currentTab === 'service') loadServices();
+      else loadOthers();
+    }
+
+    window.onload = function() {
+      const mSel = document.getElementById('monthSelect');
+      const nowMonth = new Date().getMonth() + 1;
+      for (let i = 1; i <= 12; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = 'Tháng ' + i;
+        if (i === nowMonth) opt.selected = true;
+        mSel.appendChild(opt);
+      }
+      google.script.run.withSuccessHandler(res => {
+        const rSel = document.getElementById('roomSelect');
+        (res.rooms || []).forEach(r => {
+          const o = document.createElement('option'); o.value = r; o.textContent = r; rSel.appendChild(o);
+        });
+        const pSel = document.getElementById('programSelect');
+        (res.programs || []).forEach(p => {
+          const o = document.createElement('option'); o.value = p; o.textContent = p; pSel.appendChild(o);
+        });
+        ALL_SERVICE_AREAS = res.serviceAreas || [];
+        loadTasks();
+      }).getFilterOptions();
+    };
+
+    /* ================= TAB 1: NHIỆM VỤ ================= */
+    function loadTasks() {
+      const month = document.getElementById('monthSelect').value;
+      const room = document.getElementById('roomSelect').value;
+      const program = document.getElementById('programSelect').value;
+      document.getElementById('taskList').innerHTML = '<div class="bg-white p-6 text-center rounded-2xl border border-slate-200 text-slate-500 text-sm">Đang tải dữ liệu nhiệm vụ...</div>';
+      google.script.run.withSuccessHandler(renderTasks).getTasks(month, room, program);
+    }
+
+    function renderTasks(tasks) {
+      tasks = tasks || [];
+      const container = document.getElementById('taskList');
+      if (tasks.length === 0) {
+        container.innerHTML = '<div class="bg-white p-6 text-center rounded-2xl border border-slate-200 text-slate-500 text-sm">Không có nhiệm vụ nào phù hợp bộ lọc.</div>';
+        document.getElementById('summaryBar').classList.add('hidden');
+        document.getElementById('saveTaskBar').classList.add('hidden');
+        return;
+      }
+
+      const pending = tasks.filter(t => t.groupType === 'PENDING');
+      const current = tasks.filter(t => t.groupType === 'CURRENT');
+      let totalGiao = 0, totalGiaiNgan = 0;
+      tasks.forEach(t => { totalGiao += Number(t.kinhPhiGiao || 0); totalGiaiNgan += Number(t.kinhPhiGiaiNgan || 0); });
+
+      document.getElementById('kpiTotal').textContent = tasks.length;
+      document.getElementById('kpiPending').textContent = pending.length;
+      document.getElementById('kpiCurrent').textContent = current.length;
+      document.getElementById('kpiBudget').textContent = fmtMoney(totalGiaiNgan) + ' / ' + fmtMoney(totalGiao);
+      document.getElementById('summaryBar').classList.remove('hidden');
+      document.getElementById('saveTaskBar').classList.remove('hidden');
+
+      let html = '';
+      if (pending.length) {
+        html += `<div class="bg-rose-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl">⚠ Nhiệm vụ chưa thực hiện / tồn đọng từ tháng trước (${pending.length})</div>`;
+        pending.forEach(t => html += buildTaskCard(t));
+      }
+      if (current.length) {
+        html += `<div class="bg-sky-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl mt-2">📌 Nhiệm vụ trong tháng này (${current.length})</div>`;
+        current.forEach(t => html += buildTaskCard(t));
+      }
+      container.innerHTML = html;
+    }
+
+    function buildTaskCard(t) {
+      const monthOpts = (val) => {
+        let s = `<option value="">-- Không --</option>`;
+        for (let m = 1; m <= 12; m++) s += `<option value="${m}" ${Number(val) === m ? 'selected' : ''}>Tháng ${m}</option>`;
+        return s;
+      };
+      const statusOpts = ['Đang thực hiện', 'Đã hoàn thành', 'Trễ hạn', 'Chờ nghiệm thu']
+        .map(st => `<option value="${st}" ${t.trangThai === st ? 'selected' : ''}>${st}</option>`).join('');
+
+      return `
+        <div class="task-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3" data-row="${t.rowNumber}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-100">${escapeHtml(t.maNV)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-100">${escapeHtml(t.phong)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Thuộc: ${escapeHtml(t.mappedPlans)}</span>
+          </div>
+          <div class="text-base font-bold text-slate-800">${escapeHtml(t.tenNV)}</div>
+          <div class="text-xs text-slate-500">
+            <b>Bắt đầu:</b> Tháng ${t.thangBD} &nbsp;|&nbsp; <b>Hạn gốc:</b> Tháng ${t.thangKTGoc} &nbsp;|&nbsp; <b>Hạn hiệu lực:</b> Tháng ${t.hanHieuLuc}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div><label class="rpt-label">Trạng thái</label><select class="rpt-input f-status">${statusOpts}</select></div>
+            <div><label class="rpt-label">Tháng hoàn thành thực tế</label><select class="rpt-input f-done">${monthOpts(t.thangHoanThanh)}</select></div>
+            <div><label class="rpt-label">Gia hạn (Tháng điều chỉnh)</label><select class="rpt-input f-extend">${monthOpts(t.thangDieuChinh)}</select></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div><label class="rpt-label">Kinh phí được giao (VNĐ)</label><input type="number" class="rpt-input f-budget" value="${t.kinhPhiGiao}"></div>
+            <div><label class="rpt-label">Kinh phí đã giải ngân (VNĐ)</label><input type="number" class="rpt-input f-disbursed" value="${t.kinhPhiGiaiNgan}"></div>
+          </div>
+          <div class="bg-slate-50 border border-sky-200 border-l-4 border-l-sky-600 rounded-xl p-3 text-sm text-slate-700 leading-relaxed">
+            <span class="font-bold text-sky-800">Đầu việc:</span> ${escapeHtml(t.dauViec || 'Chưa cập nhật mô tả đầu việc')}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div><label class="rpt-label">Kết quả đạt được trong tháng</label><textarea class="rpt-input f-result">${escapeHtml(t.ketQua)}</textarea></div>
+            <div><label class="rpt-label">Tồn đọng / Lý do gia hạn</label><textarea class="rpt-input f-pending">${escapeHtml(t.tonDong)}</textarea></div>
+          </div>
+        </div>`;
+    }
+
+    function saveAllTasks() {
+      const updates = Array.from(document.querySelectorAll('.task-card')).map(c => ({
+        rowNumber: c.getAttribute('data-row'),
+        trangThai: c.querySelector('.f-status').value,
+        thangHoanThanh: c.querySelector('.f-done').value,
+        thangDieuChinh: c.querySelector('.f-extend').value,
+        kinhPhiGiao: c.querySelector('.f-budget').value,
+        kinhPhiGiaiNgan: c.querySelector('.f-disbursed').value,
+        ketQua: c.querySelector('.f-result').value,
+        tonDong: c.querySelector('.f-pending').value
+      }));
+      google.script.run
+        .withSuccessHandler(res => { showToast('Đã lưu ' + res.count + ' nhiệm vụ!'); loadTasks(); })
+        .withFailureHandler(err => showToast('Lỗi: ' + err.message, true))
+        .saveAllTaskUpdates(updates);
+    }
+
+    /* ================= TAB 2: DỊCH VỤ ================= */
+    function loadServices() {
+      const month = document.getElementById('monthSelect').value;
+      const room = document.getElementById('roomSelect').value;
+      const isAll = (room === 'ALL');
+      document.getElementById('serviceHint').classList.toggle('hidden', !isAll);
+      document.getElementById('saveServiceBar').classList.toggle('hidden', isAll);
+      document.getElementById('serviceList').innerHTML = '<div class="bg-white p-6 text-center rounded-2xl border border-slate-200 text-slate-500 text-sm">Đang tải dữ liệu dịch vụ...</div>';
+
+      google.script.run.withSuccessHandler(rows => {
+        serviceRows = (rows && rows.length) ? rows : (isAll ? [] : [emptyServiceRow()]);
+        renderServices(isAll);
+      }).getServiceReports(month, room);
+    }
+
+    function emptyServiceRow() {
+      return { mangDichVu: '', slBaoGia: '', gtBaoGia: '', slHD: '', gtHD: '', dsChuaXuat: '', dtDaXuat: '', hoatDong: '', khoKhan: '' };
+    }
+
+    function addServiceRow() {
+      syncServiceDomToState();
+      serviceRows.push(emptyServiceRow());
+      renderServices(false);
+    }
+
+    function removeServiceRow(idx) {
+      syncServiceDomToState();
+      serviceRows.splice(idx, 1);
+      if (serviceRows.length === 0) serviceRows.push(emptyServiceRow());
+      renderServices(false);
+    }
+
+    function syncServiceDomToState() {
+      const cards = document.querySelectorAll('.service-card');
+      serviceRows = Array.from(cards).map(c => ({
+        mangDichVu: c.querySelector('.s-area').value,
+        slBaoGia: c.querySelector('.s-slbg').value,
+        gtBaoGia: c.querySelector('.s-gtbg').value,
+        slHD: c.querySelector('.s-slhd').value,
+        gtHD: c.querySelector('.s-gthd').value,
+        dsChuaXuat: c.querySelector('.s-chuaxuat').value,
+        dtDaXuat: c.querySelector('.s-daxuat').value,
+        hoatDong: c.querySelector('.s-act').value,
+        khoKhan: c.querySelector('.s-issue').value
+      }));
+    }
+
+    function renderServices(readOnly) {
+      const container = document.getElementById('serviceList');
+      if (serviceRows.length === 0) {
+        container.innerHTML = '<div class="bg-white p-6 text-center rounded-2xl border border-slate-200 text-slate-500 text-sm">Chưa có dữ liệu báo cáo dịch vụ trong tháng này.</div>';
+        return;
+      }
+
+      const selectedRoom = document.getElementById('roomSelect').value;
+      const availableAreas = getFilteredServiceAreas(selectedRoom);
+
+      container.innerHTML = serviceRows.map((r, i) => {
+        const areaList = [...availableAreas];
+        if (r.mangDichVu && !areaList.includes(r.mangDichVu)) areaList.unshift(r.mangDichVu);
+        const opts = `<option value="">-- Chọn mảng dịch vụ --</option>` +
+          areaList.map(a => `<option value="${escapeHtml(a)}" ${r.mangDichVu === a ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('');
+        return `
+          <div class="service-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <b class="text-sm text-slate-800">Mảng dịch vụ #${i + 1} ${r.phong ? '— ' + escapeHtml(r.phong) : ''}</b>
+              ${readOnly ? '' : `<button class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition" onclick="removeServiceRow(${i})">Xóa dòng</button>`}
+            </div>
+            <div>
+              <label class="rpt-label">Mảng dịch vụ</label>
+              <select class="rpt-input s-area" ${readOnly ? 'disabled' : ''}>${opts}</select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div><label class="rpt-label">Số lượng báo giá</label><input type="number" class="rpt-input s-slbg" value="${r.slBaoGia}" ${readOnly ? 'readonly' : ''}></div>
+              <div><label class="rpt-label">Giá trị báo giá (VNĐ)</label><input type="number" class="rpt-input s-gtbg" value="${r.gtBaoGia}" ${readOnly ? 'readonly' : ''}></div>
+              <div><label class="rpt-label">Số lượng HĐ đã ký</label><input type="number" class="rpt-input s-slhd" value="${r.slHD}" ${readOnly ? 'readonly' : ''}></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div><label class="rpt-label">Giá trị HĐ (VNĐ)</label><input type="number" class="rpt-input s-gthd" value="${r.gtHD}" ${readOnly ? 'readonly' : ''}></div>
+              <div><label class="rpt-label">Doanh số chưa xuất HĐ</label><input type="number" class="rpt-input s-chuaxuat" value="${r.dsChuaXuat}" ${readOnly ? 'readonly' : ''}></div>
+              <div><label class="rpt-label">Doanh thu đã xuất HĐ</label><input type="number" class="rpt-input s-daxuat" value="${r.dtDaXuat}" ${readOnly ? 'readonly' : ''}></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div><label class="rpt-label">Hoạt động dịch vụ triển khai</label><textarea class="rpt-input s-act" ${readOnly ? 'readonly' : ''}>${escapeHtml(r.hoatDong)}</textarea></div>
+              <div><label class="rpt-label">Khó khăn / Đề xuất</label><textarea class="rpt-input s-issue" ${readOnly ? 'readonly' : ''}>${escapeHtml(r.khoKhan)}</textarea></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function saveAllServices() {
+      const month = document.getElementById('monthSelect').value;
+      const room = document.getElementById('roomSelect').value;
+      syncServiceDomToState();
+
+      google.script.run
+        .withSuccessHandler(res => { showToast('Đã lưu ' + res.count + ' mảng dịch vụ!'); loadServices(); })
+        .withFailureHandler(err => showToast('Lỗi: ' + err.message, true))
+        .saveAllServiceUpdates(month, room, serviceRows);
+    }
+
+    /* ================= TAB 3: NỘI DUNG KHÁC ================= */
+    function loadOthers() {
+      const month = document.getElementById('monthSelect').value;
+      const room = document.getElementById('roomSelect').value;
+      const isAll = (room === 'ALL');
+      document.getElementById('otherHint').classList.toggle('hidden', !isAll);
+      document.getElementById('saveOtherBar').classList.toggle('hidden', isAll);
+      document.getElementById('otherList').innerHTML = '<div class="bg-white p-6 text-center rounded-2xl border border-slate-200 text-slate-500 text-sm">Đang tải dữ liệu nội dung khác...</div>';
+
+      google.script.run.withSuccessHandler(rows => {
+        otherRows = (rows && rows.length) ? rows : (isAll ? [] : [emptyOtherRow()]);
+        renderOthers(isAll);
+      }).getOtherReports(month, room);
+    }
+
+    function emptyOtherRow() {
+      return { nhomNoiDung: 'Hành chính / Tổ chức', noiDung: '', ketQua: '', khoKhan: '' };
+    }
+
+    function addOtherRow() {
+      syncOtherDomToState();
+      otherRows.push(emptyOtherRow());
+      renderOthers(false);
+    }
+
+    function removeOtherRow(idx) {
+      syncOtherDomToState();
+      otherRows.splice(idx, 1);
+      if (otherRows.length === 0) otherRows.push(emptyOtherRow());
+      renderOthers(false);
+    }
+
+    function syncOtherDomToState() {
+      const cards = document.querySelectorAll('.other-card');
+      otherRows = Array.from(cards).map(c => ({
+        nhomNoiDung: c.querySelector('.o-group').value,
+        noiDung: c.querySelector('.o-content').value,
+        ketQua: c.querySelector('.o-result').value,
+        khoKhan: c.querySelector('.o-issue').value
+      }));
+    }
+
+    function renderOthers(readOnly) {
+      const container = document.getElementById('otherList');
+      if (otherRows.length === 0) {
+        container.innerHTML = '<div class="bg-white p-6 text-center rounded-2xl border border-slate-200 text-slate-500 text-sm">Chưa có hoạt động khác nào được báo cáo trong tháng này.</div>';
+        return;
+      }
+
+      container.innerHTML = otherRows.map((r, i) => {
+        const opts = OTHER_GROUPS.map(g =>
+          `<option value="${escapeHtml(g)}" ${r.nhomNoiDung === g ? 'selected' : ''}>${escapeHtml(g)}</option>`
+        ).join('');
+        return `
+          <div class="other-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <b class="text-sm text-slate-800">Hoạt động khác #${i + 1} ${r.phong ? '— ' + escapeHtml(r.phong) : ''}</b>
+              ${readOnly ? '' : `<button class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition" onclick="removeOtherRow(${i})">Xóa dòng</button>`}
+            </div>
+            <div>
+              <label class="rpt-label">Nhóm nội dung</label>
+              <select class="rpt-input o-group" ${readOnly ? 'disabled' : ''}>${opts}</select>
+            </div>
+            <div>
+              <label class="rpt-label">Nội dung thực hiện</label>
+              <textarea class="rpt-input o-content" placeholder="Mô tả hoạt động khác ngoài nhiệm vụ & dịch vụ..." ${readOnly ? 'readonly' : ''}>${escapeHtml(r.noiDung)}</textarea>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div><label class="rpt-label">Kết quả đạt được</label><textarea class="rpt-input o-result" ${readOnly ? 'readonly' : ''}>${escapeHtml(r.ketQua)}</textarea></div>
+              <div><label class="rpt-label">Khó khăn / Đề xuất</label><textarea class="rpt-input o-issue" ${readOnly ? 'readonly' : ''}>${escapeHtml(r.khoKhan)}</textarea></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function saveAllOthers() {
+      const month = document.getElementById('monthSelect').value;
+      const room = document.getElementById('roomSelect').value;
+      syncOtherDomToState();
+
+      google.script.run
+        .withSuccessHandler(res => { showToast('Đã lưu ' + res.count + ' hoạt động khác!'); loadOthers(); })
+        .withFailureHandler(err => showToast('Lỗi: ' + err.message, true))
+        .saveAllOtherUpdates(month, room, otherRows);
+    }
+  </script>
+</body>
+</html>
