@@ -532,15 +532,18 @@
     }
 
     async function deleteVehicleRequest(id) {
-      if (!confirm('Bạn có chắc muốn xóa đăng ký này?')) return;
-      const res = await postToSheet({ action: 'delete', id: id });
+      const pin = prompt('Nhập mật khẩu Lãnh đạo để xác nhận xóa phiếu đăng ký này:');
+      if (pin === null) return;
+      if (!pin.trim()) {
+        alert('Vui lòng nhập mật khẩu để xóa!');
+        return;
+      }
+      const res = await postToSheet({ action: 'delete', id: id, pin: pin.trim() });
       if (res && res.ok) {
+        alert('Đã xóa phiếu đăng ký thành công!');
         await loadFromSheet();
       } else {
-        vehicleRequests = vehicleRequests.filter(item => item.id !== id);
-        saveVehicleRequests();
-        renderVehicleTable();
-        renderCalendar();
+        alert((res && res.error) || 'Sai mật khẩu hoặc không thể xóa trên Google Sheets!');
       }
     }
 
