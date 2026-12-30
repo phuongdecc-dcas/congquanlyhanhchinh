@@ -54,7 +54,7 @@
         <span>Đánh giá viên chức</span>
       </button>
 
-      <button onclick="showSection('report')" id="nav-report" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-blue-100 hover:bg-blue-800/50 hover:text-white">
+      <button onclick="showSection('report')" id="nav-report" class="hidden nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-blue-100 hover:bg-blue-800/50 hover:text-white">
         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
@@ -108,7 +108,7 @@
 
         <div>
           <h3 class="text-base font-bold text-slate-800 mb-3">Truy cập nhanh hệ thống nghiệp vụ</h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Card 1: Đánh giá viên chức -->
             <div onclick="showSection('eval')" class="cursor-pointer group bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
               <div>
@@ -128,8 +128,8 @@
               </div>
             </div>
 
-            <!-- Card 2: Báo cáo tháng -->
-            <div onclick="showSection('report')" class="cursor-pointer group bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+           <!-- Card 2: Báo cáo tháng -->
+<div onclick="showSection('report')" class="hidden cursor-pointer group bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-4">
                   <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center">
