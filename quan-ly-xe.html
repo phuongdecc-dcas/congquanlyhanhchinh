@@ -791,7 +791,7 @@
               <div><span class="text-slate-500">Địa điểm:</span> ${ev.destination || '—'}</div>
               <div><span class="text-slate-500">Mục đích:</span> ${ev.purpose || '—'}</div>
               <div><span class="text-slate-500">Số người:</span> ${ev.people || '1'} người</div>
-              <div><span class="text-slate-500">Lưu ý:</span> <strong class="italic text-red-600">${ev.travelPaper || 'Chưa ghi rõ'}</strong></div>
+              ${ev.travelPaper ? `<div class="text-red-600 italic font-bold">Lưu ý: ${ev.travelPaper}</div>` : ''}
               ${ev.leaderNote ? `<div class="text-blue-700 italic pt-1 border-t border-slate-100">Ý kiến Lãnh đạo: ${ev.leaderNote}</div>` : ''}
             </div>
 
